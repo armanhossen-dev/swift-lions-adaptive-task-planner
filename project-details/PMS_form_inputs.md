@@ -44,8 +44,9 @@ Python, FastAPI, SQLite, React, scikit-learn, Google OR-Tools, Ollama, Pandas, M
 
 #### GOOGLE SITE
 ```text
-Not provided
+www.armanhossen.is-a.dev/adaptive-task-planner
 ```
+URL: [https://www.armanhossen.is-a.dev/adaptive-task-planner](https://www.armanhossen.is-a.dev/adaptive-task-planner)
 
 #### CODE, DEMO & VIDEO
 - **Code:** `https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner`
