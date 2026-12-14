@@ -1,23 +1,27 @@
 # Project Details Summary
 
-- **Title:** A History-Aware Adaptive Task Planning Agent for Personalized...
+- **Title:** A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling
+- **Team:** Swift Lions (`PRJ-fall-2026-12485`)
+- **Stage:** Title Defense (Published in DIU PMS Portal)
 - **Type:** Research Based Project
-- **Research Fields:** Artificial Intelligence, Machine Learning, Agentic AI, Adaptive T...
-- **Code Repository:** `https://github.com/armanhossen-dev/swift-lions-adaptive-task-p...`
+- **Project Site:** [https://www.armanhossen.is-a.dev/adaptive-task-planner](https://www.armanhossen.is-a.dev/adaptive-task-planner)
+- **Code Repository:** [https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner](https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner)
 
-## Technologies Used
-Python, FastAPI, SQLite, React, scikit-learn, Google OR-Tools, Ollama, **Pandas**, **Matplotlib**, PyTorch, NumPy, Jupyter Notebook
+## Research Fields
+Artificial Intelligence, Machine Learning, Agentic AI, Adaptive Task Planning, Personalized Scheduling, Human-Computer Interaction, Behavioral Modeling, Constraint-Based Optimization
 
-### Added Stack Notes
-- **Pandas:** Handles task history data and simulation (priority if only one fits).
-- **Matplotlib:** Generates result charts.
-- **Coverage:** Fills the remaining gaps so the stack covers data, ML, scheduling, LLM, prototype, and results.
+## Tech Stack
+Python, FastAPI, SQLite, React, scikit-learn, Google OR-Tools, Ollama, Pandas, Matplotlib, PyTorch, NumPy, Jupyter Notebook
 
-## Description
-Most productivity and scheduling tools plan around fixed deadlines, priorities, and user-estimated durations. They assume every person works at the same pace and that...
+- **Data & Simulation:** Python, Pandas, NumPy
+- **ML Prediction:** scikit-learn, PyTorch
+- **Scheduling & Rescheduling:** Google OR-Tools
+- **LLM Layer:** Ollama (NL task input & schedule-change explanations)
+- **Prototype:** FastAPI, SQLite, React
+- **Results & Analysis:** Matplotlib, Jupyter Notebook
 
-## Objective
-1. Develop a history-aware adaptive task planning framework that learns from individual task completion, delay, and interruption records.
-
-## Motivation
-Traditional productivity applications rely on manually configured schedules, fixed priorities, and predefined reminders. However, people differ in working pace, task...
+## Core Idea
+- **Problem:** Static schedulers assume fixed pace and uninterrupted plans; real users vary in task duration, peak hours, and distraction rates.
+- **Solution:** A **perceive → learn → plan → adapt** agent that models personal history (duration error, productive windows, interruption probability), generates constraint-aware schedules, and dynamically reschedules after disruptions.
+- **Cold-Start:** Uses population-level priors initially, shifting to personal history as data accumulates.
+- **Evaluation:** Compares against Earliest-Deadline-First (EDF), priority-based, and fixed-duration rule-based baselines on **task completion rate**, **schedule adherence**, and **rescheduling quality**.
