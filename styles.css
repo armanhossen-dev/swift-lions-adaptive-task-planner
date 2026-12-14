@@ -283,6 +283,16 @@ section {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
 }
 
+.mockup-window .card {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.mockup-window .card p {
+  color: var(--muted);
+}
+
 .mockup-bar {
   display: flex;
   align-items: center;
