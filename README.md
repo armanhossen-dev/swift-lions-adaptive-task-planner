@@ -5,6 +5,8 @@
 > **Project Overview (Portfolio):** [https://www.armanhossen.is-a.dev/adaptive-task-planner](https://www.armanhossen.is-a.dev/adaptive-task-planner)
 
 ## Overview
+![System Workflow](Resources_Docs/system-workflow.jpg)
+
 Most productivity and scheduling tools plan around fixed deadlines, priorities, and user-estimated durations, assuming everyone works at the same pace and schedules stay valid once created. This research proposes a **history-aware adaptive task planning agent** that follows a **perceive → learn → plan → adapt** cycle:
 
 1. **Models personal patterns:** actual-vs-estimated duration, productive time windows, and interruption probability.
