@@ -6,13 +6,17 @@
 - **Team / Project ID:** Swift Lions (`PRJ-fall-2026-12485`)
 
 ## Design & Architecture
-- **Stack:** Zero-dependency static HTML + CSS (`index.html`, `styles.css`), system font stack only, no JS/frameworks/build step.
-- **Theme:** Dark/White SaaS layout (`#09090b` dark background, `#ffffff` contrast sections, `1px` `#27272a` borders, `#2563eb` accent, WCAG AA contrast, `:focus-visible` states).
+- **Stack:** Zero-dependency static HTML/CSS/JS (`index.html`, `styles.css`, `script.js`, `data.js`), system font stack only, no `localStorage`, no build step.
+- **Theme:** 21st.dev / shadcn-inspired neutral zinc palette (`#09090b`, `#0f0f12`, `#27272a`, `#a1a1aa`, `#ffffff` contrast sections) with `#4f46e5` indigo accent, in-memory Light/Dark toggle, mobile hamburger menu, and `IntersectionObserver` scroll reveal.
+- **Single Source of Truth:** `data.js` drives the hero progress ring, weighted 11-phase roadmap, 17-doc filterable tracker, and 14-skill readiness grid.
 
 ## Sections (Nav Order)
-1. **Hero:** Full title, one-sentence value proposition, and CTAs (`Report Preview` -> `#preview`, `Remaining Work` -> `#roadmap`).
-2. **What It Does (`#overview`):** 4 cards — Perceive (capture history), Learn (model user pace), Plan (optimize schedule), Adapt (reschedule live).
-3. **What's Left (`#roadmap`):** 6-step milestone tracker — Title Defense (`Done`), Simulator, ML Predictor, OR-Tools + Ollama, FastAPI / React Prototype, Final Evaluation Report (`Upcoming`).
-4. **Report Preview (`#preview`):** Illustrative dashboard mockup (explicitly labeled as pre-experiment placeholder) with 3 KPI cards (Task Completion Rate, Schedule Adherence, Rescheduling Recovery) and baseline comparison bars (Priority-Based, EDF, Rule-Based).
-5. **Tech Stack (`#stack`):** Python, Pandas, NumPy, scikit-learn, PyTorch, Google OR-Tools, Ollama, FastAPI, SQLite, React, Matplotlib, Jupyter Notebook.
-6. **Footer:** Team name, Project ID, GitHub repo link, and Portfolio overview link.
+1. **Hero:** Title, one-line value proposition, computed overall progress ring, `View Plan` & `Track Progress` buttons.
+2. **How It Works (`#overview`):** 4-card bento grid (Perceive, Learn, Plan, Adapt).
+3. **System Architecture (`#architecture`):** Inline SVG pipeline + cold-start blend formula (`w = n / (n + k)`).
+4. **Roadmap (`#roadmap`):** Weighted 11-phase timeline + overall progress bar.
+5. **Documentation Tracker (`#docs`):** Filterable (`All` / `Done` / `Pending`) checklist table.
+6. **Skills Tracker (`#skills`):** Skill cards with current/target bars, learned checkbox, and average score.
+7. **Research (`#research`):** Hypotheses (H1, H2), baselines (EDF, priority, fixed-duration), metrics, and consent-based ethics.
+8. **Report Preview (`#preview`):** Illustrative placeholder dashboard mockup (explicitly labeled pre-experiment).
+9. **Tech Stack & Footer:** Tech chips + GitHub & Portfolio links.
