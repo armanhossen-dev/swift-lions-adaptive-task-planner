@@ -3,176 +3,181 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adaptive Task Planner — Swift Lions (PRJ-fall-2026-12485)</title>
+  <title>AdaptiveTask.ai — History-Aware Adaptive Task Planning Agent</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <div class="container nav">
-      <div class="brand">
-        <span class="brand-dot"></span>
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
         <span>AdaptiveTask.ai</span>
-      </div>
-      <nav class="nav-links">
-        <a href="#overview">What It Does</a>
-        <a href="#roadmap">What's Left</a>
-        <a href="#preview">Report Preview</a>
-        <a href="https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner" class="btn btn-primary" target="_blank" rel="noreferrer">GitHub Repo</a>
+      </a>
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li class="hide-mobile"><a href="#overview">What It Does</a></li>
+          <li class="hide-mobile"><a href="#roadmap">What's Left</a></li>
+          <li class="hide-mobile"><a href="#preview">Report Preview</a></li>
+          <li class="hide-mobile"><a href="#stack">Tech Stack</a></li>
+          <li><a href="https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner" class="btn btn-accent" target="_blank" rel="noreferrer">GitHub</a></li>
+        </ul>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main id="top">
+    <!-- 1. Hero -->
     <section class="hero">
       <div class="container">
-        <span class="badge">Swift Lions · PRJ-fall-2026-12485 · Title Defense</span>
-        <h1>History-Aware Adaptive Task Planning &amp; Distraction-Aware Rescheduling</h1>
-        <p>
-          Static schedulers assume everyone works at the same pace. Our agent learns your real task durations,
-          peak focus hours, and interruption patterns to build realistic schedules—and adapts in real time when plans slip.
+        <span class="badge">Team Swift Lions · Project ID: PRJ-fall-2026-12485 · Title Defense</span>
+        <h1>A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling</h1>
+        <p class="hero-lead">
+          An autonomous agent that learns your task completion history, delays, and interruptions to build personalized schedules and reschedule live when disruptions occur.
         </p>
         <div class="hero-actions">
-          <a href="#preview" class="btn btn-primary">See Final Report Preview</a>
-          <a href="#roadmap" class="btn btn-secondary">View Remaining Work</a>
+          <a href="#preview" class="btn btn-accent">Report Preview</a>
+          <a href="#roadmap" class="btn btn-outline">Remaining Work</a>
         </div>
       </div>
     </section>
 
-    <section id="overview">
+    <!-- 2. What It Does -->
+    <section id="overview" class="section">
       <div class="container">
-        <h2 class="section-title">What This Project Is On</h2>
+        <h2 class="section-title">What It Does</h2>
         <p class="section-sub">
-          A four-stage autonomous loop that replaces rigid deadline-only calendars with personalized behavioral modeling.
+          A four-stage adaptive loop designed to replace static deadline-only calendars with behavior-aware planning.
         </p>
-        <div class="grid-4">
-          <div class="card">
-            <div class="card-step">01 · Perceive</div>
+        <div class="grid-cards">
+          <article class="card">
+            <p class="card-kicker">01 · Perceive</p>
             <h3>Capture History</h3>
-            <p>Logs task completion, actual vs. estimated duration, delays, and consent-based interruption events.</p>
-          </div>
-          <div class="card">
-            <div class="card-step">02 · Learn</div>
+            <p>Logs task completion times, estimation errors, delays, and user-reported interruptions.</p>
+          </article>
+          <article class="card">
+            <p class="card-kicker">02 · Learn</p>
             <h3>Model User Pace</h3>
-            <p>Uses scikit-learn &amp; population priors (cold-start) to predict duration error, peak hours, and distraction risk.</p>
-          </div>
-          <div class="card">
-            <div class="card-step">03 · Plan</div>
+            <p>Models personal work speed, productive hours, and interruption risk, starting from population priors.</p>
+          </article>
+          <article class="card">
+            <p class="card-kicker">03 · Plan</p>
             <h3>Optimize Schedule</h3>
-            <p>Google OR-Tools generates a constraint-aware schedule respecting deadlines, priorities, and personal energy.</p>
-          </div>
-          <div class="card">
-            <div class="card-step">04 · Adapt</div>
+            <p>Generates constraint-aware schedules using deadlines, priorities, and predicted task durations.</p>
+          </article>
+          <article class="card">
+            <p class="card-kicker">04 · Adapt</p>
             <h3>Reschedule Live</h3>
-            <p>Recalculates remaining tasks after disruptions, with Ollama generating plain-language explanations.</p>
-          </div>
+            <p>Recalculates remaining tasks after interruptions and explains schedule changes in plain language.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section id="roadmap" class="section-light">
+    <!-- 3. What's Left -->
+    <section id="roadmap" class="section section-light">
       <div class="container">
-        <h2 class="section-title">What Is Left Doing</h2>
-        <p class="section-sub">Current progress from Title Defense submission to final thesis &amp; working prototype.</p>
-
-        <div class="roadmap-item">
-          <div>
-            <h3>1. Title Defense &amp; PMS Portal Submission</h3>
-            <p style="color: #52525b; font-size: 0.9rem;">Proposal, objectives, motivation, and tech stack published.</p>
-          </div>
-          <span class="status-pill status-done" style="background: var(--black); color: var(--white);">Done</span>
-        </div>
-
-        <div class="roadmap-item">
-          <div>
-            <h3>2. User Simulator &amp; Synthetic Dataset</h3>
-            <p style="color: #52525b; font-size: 0.9rem;">Build Python + Pandas simulator for varied work paces, peak hours, and interruptions.</p>
-          </div>
-          <span class="status-pill status-todo">Up Next</span>
-        </div>
-
-        <div class="roadmap-item">
-          <div>
-            <h3>3. ML Duration &amp; Interruption Predictor</h3>
-            <p style="color: #52525b; font-size: 0.9rem;">Train scikit-learn models with population priors for cold-start handling.</p>
-          </div>
-          <span class="status-pill status-todo">Pending</span>
-        </div>
-
-        <div class="roadmap-item">
-          <div>
-            <h3>4. OR-Tools Scheduler + Ollama Explanation Layer</h3>
-            <p style="color: #52525b; font-size: 0.9rem;">Constraint-based scheduling, live rescheduling, and natural-language task parsing.</p>
-          </div>
-          <span class="status-pill status-todo">Pending</span>
-        </div>
-
-        <div class="roadmap-item">
-          <div>
-            <h3>5. FastAPI + SQLite + React Prototype</h3>
-            <p style="color: #52525b; font-size: 0.9rem;">End-to-end web app with consent-based task logging and adaptive calendar view.</p>
-          </div>
-          <span class="status-pill status-todo">Pending</span>
-        </div>
-
-        <div class="roadmap-item">
-          <div>
-            <h3>6. Baseline Evaluation, Matplotlib Charts &amp; Final Report</h3>
-            <p style="color: #52525b; font-size: 0.9rem;">Run experiments against EDF/priority/rule-based baselines and compile final defense report.</p>
-          </div>
-          <span class="status-pill status-todo">Pending</span>
-        </div>
-      </div>
-    </section>
-
-    <section id="preview">
-      <div class="container">
-        <h2 class="section-title">How It Will Look After All Reports</h2>
+        <h2 class="section-title">What's Left</h2>
         <p class="section-sub">
-          Target SaaS dashboard &amp; final evaluation report output comparing our agent against EDF, priority-based, and fixed-duration baselines.
+          Six-step research and engineering roadmap from Title Defense to final evaluation.
         </p>
+        <div class="roadmap-list">
+          <article class="roadmap-item">
+            <div>
+              <h3>1. Title Defense</h3>
+              <p>Proposal, objectives, motivation, and research scope published in DIU PMS.</p>
+            </div>
+            <span class="status-badge status-done">Done</span>
+          </article>
+          <article class="roadmap-item">
+            <div>
+              <h3>2. Simulator</h3>
+              <p>Build synthetic user profiles with varied work speeds, peak windows, and interruption rates.</p>
+            </div>
+            <span class="status-badge status-upcoming">Upcoming</span>
+          </article>
+          <article class="roadmap-item">
+            <div>
+              <h3>3. ML Predictor</h3>
+              <p>Train scikit-learn duration/delay models with cold-start priors shifting to personal history.</p>
+            </div>
+            <span class="status-badge status-upcoming">Upcoming</span>
+          </article>
+          <article class="roadmap-item">
+            <div>
+              <h3>4. OR-Tools + Ollama</h3>
+              <p>Implement CP-SAT scheduling/rescheduling and local LLM natural-language parsing &amp; explanations.</p>
+            </div>
+            <span class="status-badge status-upcoming">Upcoming</span>
+          </article>
+          <article class="roadmap-item">
+            <div>
+              <h3>5. FastAPI / React Prototype</h3>
+              <p>Build the full-stack web prototype backed by SQLite for consent-based task tracking.</p>
+            </div>
+            <span class="status-badge status-upcoming">Upcoming</span>
+          </article>
+          <article class="roadmap-item">
+            <div>
+              <h3>6. Final Evaluation Report</h3>
+              <p>Benchmark against EDF, priority-based, and rule-based planners and generate Matplotlib result charts.</p>
+            </div>
+            <span class="status-badge status-upcoming">Upcoming</span>
+          </article>
+        </div>
+      </div>
+    </section>
 
-        <div class="mockup-window">
+    <!-- 4. Report Preview -->
+    <section id="preview" class="section">
+      <div class="container">
+        <h2 class="section-title">Report Preview</h2>
+        <p class="section-sub">
+          Target evaluation dashboard comparing the adaptive agent against EDF, priority-based, and rule-based baselines.
+        </p>
+        <p class="notice-banner" role="note">Illustrative preview. Results will be replaced after experiments.</p>
+
+        <div class="mockup-window" role="region" aria-label="Illustrative evaluation report dashboard">
           <div class="mockup-bar">
-            <div class="mockup-dots"><span></span><span></span><span></span></div>
-            <span>Evaluation Report Preview · Simulated + Pilot Study</span>
-            <span>v1.0 Target</span>
+            <div class="mockup-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span>Evaluation Dashboard · Placeholder Metrics</span>
+            <span>Pre-Experiment</span>
           </div>
           <div class="mockup-body">
-            <div class="grid-3" style="margin-bottom: 24px;">
-              <div class="card">
-                <div class="card-step">Task Completion Rate</div>
-                <div class="kpi-value">87.4%</div>
-                <p>+18.2% over static EDF baseline</p>
+            <div class="grid-kpis">
+              <div class="kpi-card">
+                <p class="card-kicker">Task Completion Rate</p>
+                <p class="kpi-value">--%</p>
+                <p>On-time tasks ÷ total tasks (placeholder)</p>
               </div>
-              <div class="card">
-                <div class="card-step">Schedule Adherence</div>
-                <div class="kpi-value">81.9%</div>
-                <p>Slots executed as planned</p>
+              <div class="kpi-card">
+                <p class="card-kicker">Schedule Adherence</p>
+                <p class="kpi-value">--%</p>
+                <p>Planned slots executed as scheduled (placeholder)</p>
               </div>
-              <div class="card">
-                <div class="card-step">Rescheduling Recovery</div>
-                <div class="kpi-value">91.0%</div>
-                <p>Deadlines met post-interruption</p>
+              <div class="kpi-card">
+                <p class="card-kicker">Rescheduling Recovery</p>
+                <p class="kpi-value">--%</p>
+                <p>Deadlines met post-interruption (placeholder)</p>
               </div>
             </div>
 
-            <div class="card">
-              <div class="card-step">Baseline Comparison (Projected Report Chart)</div>
+            <div class="chart-card">
+              <p class="card-kicker">Baseline Comparison (Illustrative Chart)</p>
               <div class="bar-row">
-                <div class="bar-label"><span>History-Aware Agent (Ours)</span><span>87.4%</span></div>
-                <div class="bar-track"><div class="bar-fill" style="width: 87.4%;"></div></div>
+                <div class="bar-label"><span>Adaptive Agent (Ours)</span><span>Placeholder</span></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 85%;"></div></div>
               </div>
               <div class="bar-row">
-                <div class="bar-label"><span>Priority-Based Planner</span><span>72.1%</span></div>
-                <div class="bar-track"><div class="bar-fill muted" style="width: 72.1%;"></div></div>
+                <div class="bar-label"><span>Priority-Based Planner</span><span>Placeholder</span></div>
+                <div class="bar-track"><div class="bar-fill baseline" style="width: 70%;"></div></div>
               </div>
               <div class="bar-row">
-                <div class="bar-label"><span>Earliest-Deadline-First (EDF)</span><span>69.2%</span></div>
-                <div class="bar-track"><div class="bar-fill muted" style="width: 69.2%;"></div></div>
+                <div class="bar-label"><span>Earliest-Deadline-First (EDF)</span><span>Placeholder</span></div>
+                <div class="bar-track"><div class="bar-fill baseline" style="width: 65%;"></div></div>
               </div>
               <div class="bar-row">
-                <div class="bar-label"><span>Fixed-Duration Rule-Based</span><span>63.5%</span></div>
-                <div class="bar-track"><div class="bar-fill muted" style="width: 63.5%;"></div></div>
+                <div class="bar-label"><span>Rule-Based Fixed-Duration</span><span>Placeholder</span></div>
+                <div class="bar-track"><div class="bar-fill baseline" style="width: 58%;"></div></div>
               </div>
             </div>
           </div>
@@ -180,31 +185,40 @@
       </div>
     </section>
 
-    <section>
+    <!-- 5. Tech Stack -->
+    <section id="stack" class="section section-light">
       <div class="container">
         <h2 class="section-title">Tech Stack</h2>
-        <p class="section-sub">Lean, reproducible stack covering data, ML, optimization, LLM, prototype, and results.</p>
-        <div class="pills">
-          <span class="pill">Python</span>
-          <span class="pill">Pandas</span>
-          <span class="pill">NumPy</span>
-          <span class="pill">scikit-learn</span>
-          <span class="pill">PyTorch</span>
-          <span class="pill">Google OR-Tools</span>
-          <span class="pill">Ollama</span>
-          <span class="pill">FastAPI</span>
-          <span class="pill">SQLite</span>
-          <span class="pill">React</span>
-          <span class="pill">Matplotlib</span>
-          <span class="pill">Jupyter Notebook</span>
+        <p class="section-sub">
+          Tools covering data simulation, ML modeling, optimization, local LLM explanations, prototype, and charts.
+        </p>
+        <div class="chips">
+          <span class="chip">Python</span>
+          <span class="chip">Pandas</span>
+          <span class="chip">NumPy</span>
+          <span class="chip">scikit-learn</span>
+          <span class="chip">PyTorch</span>
+          <span class="chip">Google OR-Tools</span>
+          <span class="chip">Ollama</span>
+          <span class="chip">FastAPI</span>
+          <span class="chip">SQLite</span>
+          <span class="chip">React</span>
+          <span class="chip">Matplotlib</span>
+          <span class="chip">Jupyter Notebook</span>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="container">
-    <span>Swift Lions · PRJ-fall-2026-12485</span>
-    <span><a href="https://www.armanhossen.is-a.dev/adaptive-task-planner" style="color: var(--muted); text-decoration: none;">armanhossen.is-a.dev/adaptive-task-planner</a></span>
+  <!-- 6. Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Team Swift Lions · Project ID: PRJ-fall-2026-12485</p>
+      <div class="footer-links">
+        <a href="https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner" target="_blank" rel="noreferrer">GitHub Repo</a>
+        <a href="https://www.armanhossen.is-a.dev/adaptive-task-planner" target="_blank" rel="noreferrer">Portfolio Overview</a>
+      </div>
+    </div>
   </footer>
 </body>
 </html>
