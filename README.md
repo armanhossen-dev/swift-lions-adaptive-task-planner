@@ -14,6 +14,9 @@ Most productivity and scheduling tools plan around fixed deadlines, priorities, 
 3. **Dynamically reschedules:** recalculates remaining tasks when delays or interruptions occur.
 4. **Handles cold-start:** begins with population-level priors and adapts to personal history over time.
 
+## Research Roadmap
+![Research Roadmap](Resources_Docs/research-roadmap.png)
+
 ## Tech Stack
 - **Data & Simulation:** Python, Pandas, NumPy
 - **Machine Learning:** scikit-learn, PyTorch
