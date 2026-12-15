@@ -1,7 +1,8 @@
 # A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling
 
 > **Team:** Swift Lions | **Project ID:** `PRJ-fall-2026-12485` | **Stage:** Title Defense  
-> **Project Site:** [https://www.armanhossen.is-a.dev/adaptive-task-planner](https://www.armanhossen.is-a.dev/adaptive-task-planner)
+> **Project Site:** [https://swift-lions-adaptive-task-planner.vercel.app/](https://swift-lions-adaptive-task-planner.vercel.app/)  
+> **Project Overview (Portfolio):** [https://www.armanhossen.is-a.dev/adaptive-task-planner](https://www.armanhossen.is-a.dev/adaptive-task-planner)
 
 ## Overview
 Most productivity and scheduling tools plan around fixed deadlines, priorities, and user-estimated durations, assuming everyone works at the same pace and schedules stay valid once created. This research proposes a **history-aware adaptive task planning agent** that follows a **perceive → learn → plan → adapt** cycle:
