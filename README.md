@@ -1,4 +1,4 @@
-# A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling
+## A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling
 
 ![System Architecture & Research Framework](Resources_Docs/architecture-framework.jpg)
 
