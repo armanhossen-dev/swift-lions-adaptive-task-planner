@@ -58,3 +58,18 @@ Most productivity and scheduling tools plan around fixed deadlines, priorities, 
 - **কীভাবে কাজ করবে:** পুরনো কাজের রেকর্ড থেকে `scikit-learn` (`Gradient Boosting` + `Quantile Regression`) সময় ও ফোকাস উইন্ডো শিখবে, `OR-Tools (CP-SAT)` রুটিন বানাবে এবং ডিস্ট্রাকশন হলে শুধু বাকি কাজগুলো নতুন করে সাজিয়ে `Ollama` দিয়ে কারণ ব্যাখ্যা করবে।
 - **নতুন ইউজার (Cold Start):** শুরুতে পপুলেশন গড় ব্যবহার করে, ধীরে ধীরে ইউজারের নিজের ডেটার ওজন (`w`) বাড়বে।
 - **প্রাইভেসি:** কোনো স্ক্রিন মনিটরিং বা গোপন ট্র্যাকিং নেই—সম্পূর্ণ কনসেন্ট-ভিত্তিক ও নন-ইনভেসিভ।
+
+## Research Gaps & How We Solve Them
+
+| Research Gap (from Title Phase Evaluation) | How This Project Solves It |
+|---|---|
+| **1. Deterministic Duration Assumption vs. Planning Fallacy:** Classical schedulers assume user-entered durations are accurate, ignoring systematic human underestimation. | Predicts **P50 & P80 duration bounds** using `Gradient Boosting` + `Quantile Regression` so `CP-SAT` plans with personalized safety buffers. |
+| **2. Static Planning vs. Interruption Fragmentation:** Knowledge work breaks within hours due to interruptions and resumption lag, yet commercial planners rarely model per-user distraction risk. | Learns **per-window interruption probability** and runs **distraction-aware rescheduling** that freezes finished tasks, re-solves only remaining work, and explains changes via `Ollama`. |
+| **3. Cold-Start Problem for New Users:** History-aware models fail on day one when a user has zero task records. | Uses **cold-start blending** (`estimate = w × personal + (1 − w) × population`, `w = n / (n + k)`) to transition smoothly from population priors to personal history. |
+| **4. Siloed Literature vs. Integrated Validation:** Scheduling, estimation bias, interruptions, and cold-start priors are studied separately without measuring their combined effect. | Integrates all four into one non-invasive agent and isolates each component's impact via **ablation studies** and **paired statistical tests** (`Wilcoxon` / `t-test`). |
+
+### Making the Research Stronger (Next Steps)
+- **Citation-Backed Commercial Audit:** Compare public capabilities of Motion and Reclaim.ai against our explicit behavioral modeling in the full literature review.
+- **Concept Drift Handling:** Apply recency weighting (rolling window / exponential decay) so the model adapts when a student's pace shifts during exam weeks vs. normal weeks.
+- **Reproducible Open Artifacts:** Release the user simulator, fixed random seeds, dataset schema, and `CP-SAT` formulation for full reproducibility.
+- **Honest Failure Analysis:** Report where behavioral personalization fails (e.g., high-variance erratic schedules or `n < 5` sparse logs) alongside positive gains.
