@@ -1,6 +1,8 @@
 # A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling
 
-> **Team:** Swift Lions | **Project ID:** `PRJ-fall-2026-12485` | **Stage:** Title Defense  
+> **Team:** Swift Lions | **Project ID:** `PRJ-fall-2026-12485` | **Stage:** Title Defense (`CSE499`, Fall 2026)  
+> **Student:** Md. Arman Hossen Ripon (`241-15-883`, Batch `CSE 66`, Daffodil International University)  
+> **Supervisors:** Ms. Shayla Sharmin (Asst. Professor) · Mr. Md Assaduzzaman (Asst. Professor)  
 > **Project Site:** [https://swift-lions-adaptive-task-planner.vercel.app/](https://swift-lions-adaptive-task-planner.vercel.app/)  
 > **Project Overview (Portfolio):** [https://www.armanhossen.is-a.dev/adaptive-task-planner](https://www.armanhossen.is-a.dev/adaptive-task-planner)
 
@@ -9,26 +11,48 @@
 
 Most productivity and scheduling tools plan around fixed deadlines, priorities, and user-estimated durations, assuming everyone works at the same pace and schedules stay valid once created. This research proposes a **history-aware adaptive task planning agent** that follows a **perceive → learn → plan → adapt** cycle:
 
-1. **Models personal patterns:** actual-vs-estimated duration, productive time windows, and interruption probability.
-2. **Generates personalized schedules:** respects deadlines, priorities, and learned work patterns.
-3. **Dynamically reschedules:** recalculates remaining tasks when delays or interruptions occur.
-4. **Handles cold-start:** begins with population-level priors and adapts to personal history over time.
+1. **Models personal patterns:** actual-vs-estimated duration (`Gradient Boosting` + `Quantile Regression`), productive time windows, and interruption probability.
+2. **Generates personalized schedules:** `Google OR-Tools (CP-SAT)` respects deadlines, priorities, and learned safety buffers.
+3. **Dynamically reschedules:** recalculates only remaining tasks when delays or interruptions occur, with plain-language explanations via `Ollama`.
+4. **Handles cold-start:** blends population priors with personal history via `estimate = w × personal + (1 − w) × population` (`w = n / (n + k)`).
 
 ## Tech Stack
 - **Data & Simulation:** Python, Pandas, NumPy
 - **Machine Learning:** scikit-learn, PyTorch
-- **Scheduling & Optimization:** Google OR-Tools
+- **Scheduling & Optimization:** Google OR-Tools (CP-SAT)
 - **LLM Layer:** Ollama (natural-language task input & schedule-change explanations)
 - **Prototype:** FastAPI, SQLite, React
 - **Evaluation & Visualization:** Matplotlib, Jupyter Notebook
 
 ## Evaluation & Baselines
-- **Baselines:** Earliest-Deadline-First (EDF), priority-based, and fixed-duration rule-based planners.
+- **Dataset:** Synthetic user profiles (fast/slow pace × morning/evening peak × low/high interruption) + optional consent-based voluntary pilot (no screen monitoring or invasive tracking).
+- **Baselines:** Earliest-Deadline-First (`EDF`), priority-based, and fixed-duration rule-based planners.
+- **Ablations:** Full Agent vs. *No History*, *No Interruption Buffer*, and *No Cold-Start Blend*.
 - **Metrics:**
   - **Task completion rate:** `completed tasks on time ÷ total tasks`
   - **Schedule adherence:** share of scheduled time slots where the planned task was actually performed
   - **Rescheduling quality:** deadlines still met after an interruption and tasks moved/dropped vs. baselines
+  - **Duration error & stats:** `MAE / RMSE` and paired statistical tests (`Wilcoxon` / `t-test`)
 
 ## Project Documentation
 - [PMS Submission Record](project-details/PMS_form_inputs.md)
 - [Project Details Summary](project-details/summary.md)
+- [Website Info](webinfo.md)
+
+## Daily User Flow
+1. **Add Tasks:** Form or plain text (*"Finish OS assignment by Friday"*).
+2. **Get Realistic Plan:** Auto-slotted into peak hours with learned safety buffers.
+3. **One-Tap Check-in:** `Done`, `+20m Delay`, or `Interrupted`.
+4. **Instant Replan:** Remaining day updates with a 1-line explanation of what shifted.
+5. **Weekly Insight:** Highlights personal trends (e.g., underestimation by category or time of day).
+
+## Scalability Roadmap
+1. **Phase 1 (FYDP Prototype):** Single-user `FastAPI + SQLite + React + Ollama`.
+2. **Phase 2 (SaaS Beta):** Multi-tenant `PostgreSQL`, per-user retraining jobs, Google/Outlook Calendar sync.
+3. **Phase 3 (Growth):** Anonymous cohort priors, `CP-SAT` caching, and containerized cloud scaling.
+
+## বাংলা সারাংশ (Bangla Summary)
+- **প্রজেক্টটি কী:** এটি একটি হিস্ট্রি-অ্যাওয়ার অ্যাডাপটিভ টাস্ক প্ল্যানিং এজেন্ট, যা ব্যক্তির কাজের গতি ও ইন্টারাপশন বুঝে বাস্তবসম্মত রুটিন তৈরি করে।
+- **কীভাবে কাজ করবে:** পুরনো কাজের রেকর্ড থেকে `scikit-learn` (`Gradient Boosting` + `Quantile Regression`) সময় ও ফোকাস উইন্ডো শিখবে, `OR-Tools (CP-SAT)` রুটিন বানাবে এবং ডিস্ট্রাকশন হলে শুধু বাকি কাজগুলো নতুন করে সাজিয়ে `Ollama` দিয়ে কারণ ব্যাখ্যা করবে।
+- **নতুন ইউজার (Cold Start):** শুরুতে পপুলেশন গড় ব্যবহার করে, ধীরে ধীরে ইউজারের নিজের ডেটার ওজন (`w`) বাড়বে।
+- **প্রাইভেসি:** কোনো স্ক্রিন মনিটরিং বা গোপন ট্র্যাকিং নেই—সম্পূর্ণ কনসেন্ট-ভিত্তিক ও নন-ইনভেসিভ।
