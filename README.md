@@ -1,5 +1,7 @@
 # A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling
 
+![System Architecture & Research Framework](Resources_Docs/architecture-framework.jpg)
+
 > **Team:** Swift Lions | **Project ID:** `PRJ-fall-2026-12485` | **Stage:** Title Defense (`CSE499`, Fall 2026)  
 > **Student:** Md. Arman Hossen Ripon (`241-15-883`, Batch `CSE 66`, Daffodil International University)  
 > **Supervisors:** Ms. Shayla Sharmin (Asst. Professor) · Mr. Md Assaduzzaman (Asst. Professor)  
