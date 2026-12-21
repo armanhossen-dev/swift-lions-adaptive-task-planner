@@ -41,6 +41,10 @@ Most productivity and scheduling tools plan around fixed deadlines, priorities, 
 - [Project Details Summary](project-details/summary.md)
 - [Website Info](webinfo.md)
 
+## Target Prototype UI Concept
+![Initial UI Concept](Resources_Docs/initial-ui-concept.png)
+*Illustrative initial UI concept of the planned AdaptiveTask.ai workspace (numbers shown are design placeholders).*
+
 ## Daily User Flow
 1. **Add Tasks:** Form or plain text (*"Finish OS assignment by Friday"*).
 2. **Get Realistic Plan:** Auto-slotted into peak hours with learned safety buffers.
