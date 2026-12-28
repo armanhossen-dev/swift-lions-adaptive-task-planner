@@ -1,12 +1,21 @@
 # A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling
 
-![Status](https://img.shields.io/badge/status-title%20defense-blueviolet)
-![Type](https://img.shields.io/badge/type-research%20project-blue)
+![Status](https://img.shields.io/badge/status-title%20defense%20approved-brightgreen)
+![Type](https://img.shields.io/badge/type-research%20based%20project-blue)
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB)
 
-**Team:** Swift Lions
-**Project ID:** PRJ-fall-2026-12485
-**Stage:** Title Defense (early research stage)
+**Team:** Swift Lions  
+**Project ID:** `PRJ-fall-2026-12485`  
+**Stage:** Title Defense — **Approved**  
+**Research Fields:** Artificial Intelligence, Machine Learning, Agentic AI, Adaptive Task Planning, Personalized Scheduling, Human-Computer Interaction, Behavioral Modeling, Constraint-Based Optimization  
+**Google Site URL:** [https://www.armanhossen.is-a.dev/adaptive-task-planner](https://www.armanhossen.is-a.dev/adaptive-task-planner)  
+**Code Repository:** [https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner](https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner)  
+**Live Demo / Demo Video:** Not given
+
+### Approved Phase Files (`2 of 2 fulfilled`)
+- **Title Approval:** `Proposal_Approval_Form`
+- **Title Defense Evaluation Report:** Submitted (linked)
+- **Title Defense Presentation Slide:** Submitted (linked)
 
 ---
 
