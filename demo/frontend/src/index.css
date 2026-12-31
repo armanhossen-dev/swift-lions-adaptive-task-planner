@@ -234,6 +234,7 @@ body.theme-light .sidebar.collapsed .nav-item[title]::after {
   align-items: center;
   gap: 12px;
   text-align: left;
+  text-decoration: none;
   background: transparent;
   border: none;
   cursor: pointer;
