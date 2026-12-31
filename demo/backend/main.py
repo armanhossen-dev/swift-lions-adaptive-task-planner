@@ -16,7 +16,7 @@ from simulator.user_simulator import UserProfile, generate_user_history
 from models.predictors import BehaviorModel
 from scheduler.cp_sat_planner import AdaptivePlanner
 from scheduler.rescheduler import reschedule_remaining
-from llm.ollama_client import parse_natural_task, explain_reschedule
+from llm.ollama_client import parse_natural_task, explain_reschedule, get_ollama_status
 from backend.db import init_db, list_tasks, upsert_task, delete_task, log_event
 
 app = FastAPI(title="AdaptiveTask.ai API", version="0.1.0")
@@ -59,7 +59,7 @@ class TaskUpdate(BaseModel):
 
 class NaturalTaskInput(BaseModel):
     text: str = Field(..., min_length=1)
-    model: str = "llama3.2:3b"
+    model: str = "nemotron-mini"
     category: Optional[str] = None
     priority: Optional[int] = Field(default=None, ge=1, le=3)
     estimated_min: Optional[int] = Field(default=None, ge=10, le=360)
@@ -258,6 +258,11 @@ def get_insights():
         "population_ratio": round(_model.population_ratio, 2),
         "peak_window": "9:00 AM - 12:00 PM",
     }
+
+
+@app.get("/models/status")
+def models_status():
+    return get_ollama_status()
 
 
 @app.get("/evaluation")

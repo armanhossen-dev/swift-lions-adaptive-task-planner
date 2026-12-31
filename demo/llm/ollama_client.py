@@ -22,7 +22,50 @@ class ParsedTask(BaseModel):
     deadline_hour: int = Field(default=23, ge=9, le=23)
 
 
-def _call_ollama(prompt: str, model: str = "llama3.2:3b", timeout_sec: float = 3.0) -> str | None:
+RECOMMENDED_MODELS = [
+    {"id": "nemotron-mini", "ram_gb": 2.7, "label": "NVIDIA Nemotron Mini 4B"},
+    {"id": "qwen2.5:3b", "ram_gb": 2.0, "label": "Qwen 2.5 3B"},
+    {"id": "llama3.2:3b", "ram_gb": 2.2, "label": "Llama 3.2 3B"},
+    {"id": "phi3.5:3.8b", "ram_gb": 2.5, "label": "Phi-3.5 Mini 3.8B"},
+    {"id": "qwen2.5:7b", "ram_gb": 4.7, "label": "Qwen 2.5 7B"},
+]
+
+
+def get_ollama_status(timeout_sec: float = 1.5) -> Dict[str, Any]:
+    """Check local Ollama daemon and pick the lowest-RAM installed model."""
+    try:
+        req = urllib.request.Request("http://localhost:11434/api/tags", method="GET")
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            installed = [m.get("name", "") for m in data.get("models", [])]
+    except Exception:
+        return {
+            "connected": False,
+            "installed_models": [],
+            "auto_selected": "nemotron-mini",
+        }
+
+    # Pick the lowest-RAM installed model from RECOMMENDED_MODELS
+    sorted_by_ram = sorted(RECOMMENDED_MODELS, key=lambda m: m["ram_gb"])
+    auto_selected = None
+    for rec in sorted_by_ram:
+        base = rec["id"].split(":")[0]
+        match = next((inst for inst in installed if inst == rec["id"] or inst.startswith(base)), None)
+        if match:
+            auto_selected = match
+            break
+
+    if not auto_selected and installed:
+        auto_selected = installed[0]
+
+    return {
+        "connected": True,
+        "installed_models": installed,
+        "auto_selected": auto_selected or "nemotron-mini",
+    }
+
+
+def _call_ollama(prompt: str, model: str = "nemotron-mini", timeout_sec: float = 3.0) -> str | None:
     payload = json.dumps({"model": model, "prompt": prompt, "stream": False}).encode("utf-8")
     req = urllib.request.Request(
         "http://localhost:11434/api/generate",
@@ -38,7 +81,7 @@ def _call_ollama(prompt: str, model: str = "llama3.2:3b", timeout_sec: float = 3
         return None
 
 
-def parse_natural_task(text: str, model: str = "llama3.2:3b") -> ParsedTask:
+def parse_natural_task(text: str, model: str = "nemotron-mini") -> ParsedTask:
     """Parse natural-language task input into a validated ParsedTask object."""
     prompt = (
         "Extract JSON with keys title, category (coding|reading|writing|admin|lab), "

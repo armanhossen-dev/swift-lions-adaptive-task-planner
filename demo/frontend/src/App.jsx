@@ -37,10 +37,11 @@ const PRIORITY_LABELS = { 1: "High", 2: "Medium", 3: "Low" };
 const STATUS_LABELS = { done: "Done", moved: "Moved", interrupted: "Interrupted", queued: "In progress" };
 
 const TOP_MODELS = [
-  { id: "qwen2.5:7b", label: "Qwen 2.5 7B", tag: "Recommended", desc: "Best structured JSON & task reasoning (~5 GB RAM)" },
-  { id: "llama3.2:3b", label: "Llama 3.2 3B", tag: "Fast", desc: "Fast local parsing & schedule explanations (~2.5 GB RAM)" },
-  { id: "phi3.5:3.8b", label: "Phi-3.5 Mini", tag: "Low RAM", desc: "Lightweight 3.8B model for standard laptops (~3 GB RAM)" },
-  { id: "mistral:7b", label: "Mistral 7B", tag: "Balanced", desc: "Strong instruction following for rescheduling notes (~5 GB RAM)" },
+  { id: "nemotron-mini", label: "NVIDIA Nemotron Mini 4B", tag: "1st Pick · Agentic", desc: "Tuned for tool-calling, JSON & agentic decisions (~2.7 GB RAM)" },
+  { id: "qwen2.5:3b", label: "Qwen 2.5 3B", tag: "Lowest RAM", desc: "Smallest fast model for JSON parsing & notes (~2.0 GB RAM)" },
+  { id: "llama3.2:3b", label: "Llama 3.2 3B", tag: "Fast", desc: "Lightweight local parsing & schedule explanations (~2.2 GB RAM)" },
+  { id: "phi3.5:3.8b", label: "Phi-3.5 Mini 3.8B", tag: "Compact", desc: "Strong reasoning on standard laptops (~2.5 GB RAM)" },
+  { id: "qwen2.5:7b", label: "Qwen 2.5 7B", tag: "High Accuracy", desc: "For 16 GB+ RAM machines needing deeper reasoning (~4.7 GB RAM)" },
 ];
 
 function ClockPicker({ label, value, onConfirm, onClose }) {
@@ -153,7 +154,8 @@ export default function App() {
   const [useP80Buffer, setUseP80Buffer] = useState(true);
   const [coldStartK, setColdStartK] = useState(10);
   const [compactCards, setCompactCards] = useState(false);
-  const [ollamaModel, setOllamaModel] = useState("qwen2.5:7b");
+  const [ollamaModel, setOllamaModel] = useState("nemotron-mini");
+  const [ollamaStatus, setOllamaStatus] = useState({ connected: false, installed_models: [], auto_selected: "nemotron-mini" });
   const [effortMode, setEffortMode] = useState("Balanced");
   const [composerMode, setComposerMode] = useState("plan");
   const [showModelMenu, setShowModelMenu] = useState(false);
@@ -177,16 +179,22 @@ export default function App() {
     try {
       const startMin = Math.max(nowMinutes(), parseTimeToMin(startTime));
       const endMin = parseTimeToMin(endTime);
-      const [schedRes, insRes, evalRes] = await Promise.all([
+      const [schedRes, insRes, evalRes, modRes] = await Promise.all([
         fetch(`${API_URL}/schedule?day_start_min=${startMin}&day_end_min=${endMin}`),
         fetch(`${API_URL}/insights`),
         fetch(`${API_URL}/evaluation`),
+        fetch(`${API_URL}/models/status`),
       ]);
       const sched = await schedRes.json();
       const ins = await insRes.json();
       const ev = await evalRes.json();
+      const mod = await modRes.json();
       setTasks(sched.scheduled || []);
       setInsights(ins);
+      setOllamaStatus(mod);
+      if (mod.connected && mod.auto_selected) {
+        setOllamaModel(mod.auto_selected);
+      }
       if (ev.available) setEvalData(ev);
       if (sched.dropped && sched.dropped.length > 0) {
         setBanner(`${sched.dropped.length} task(s) could not fit before ${fmtTime(endMin)}. Extend end time or edit durations.`);
@@ -800,7 +808,15 @@ export default function App() {
                 </div>
 
                 <div className="card">
-                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 8 }}>RECOMMENDED MODELS FOR THIS JOB (OLLAMA)</div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                    <span className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>1. FIRST DOWNLOAD &amp; AUTO-CONNECT (LOWEST-RAM AGENTIC LLM)</span>
+                    <span className="pill-tag" style={{ color: ollamaStatus.connected ? "var(--success)" : "var(--warning)" }}>
+                      {ollamaStatus.connected ? `Connected (${ollamaStatus.auto_selected})` : "Offline (Fallback Active)"}
+                    </span>
+                  </div>
+                  <div className="setting-desc" style={{ marginBottom: 10 }}>
+                    Install the 1st pick first: <code>ollama pull nemotron-mini</code> (or lowest RAM: <code>ollama pull qwen2.5:3b</code>). The app auto-connects to Ollama and selects the lowest-RAM installed model. As you log tasks, <code>w = n/(n+k)</code> grows your personal agentic planner automatically.
+                  </div>
                   {TOP_MODELS.map((m) => (
                     <div key={m.id} className="setting-row">
                       <div>
