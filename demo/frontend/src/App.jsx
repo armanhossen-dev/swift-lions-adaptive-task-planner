@@ -584,19 +584,18 @@ export default function App() {
 
                 <div className="card" style={{ marginBottom: 16 }}>
                   <div className="cal-grid">
-                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d, idx) => (
-                      <div key={d} className={`cal-head cal-col-${idx}`}>{d}</div>
+                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+                      <div key={d} className="cal-head">{d}</div>
                     ))}
                     {cells.map((day, i) => {
-                      const colIdx = i % 7;
-                      if (!day) return <div key={`e-${i}`} className={`cal-day muted cal-col-${colIdx}`} />;
+                      if (!day) return <div key={`e-${i}`} className="cal-day muted" />;
                       const isToday = isCurrentMonth && day === today.getDate();
                       const isSel = day === selectedDay;
                       return (
                         <button
                           key={day}
                           type="button"
-                          className={`cal-day cal-col-${colIdx} ${isSel ? "selected" : ""}`}
+                          className={`cal-day ${isSel ? "selected" : ""}`}
                           onClick={() => setSelectedDay(day)}
                           onDoubleClick={() => {
                             setSelectedDay(day);
