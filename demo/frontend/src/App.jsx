@@ -574,21 +574,33 @@ export default function App() {
 
           {showLeft && (
             <div style={{ marginTop: 18 }}>
-              <div className="sidebar-label">RECENTS</div>
-              {tasks.length === 0 ? (
-                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", padding: "4px 12px" }}>No recent tasks</div>
+              <div className="sidebar-label">RECENTS (DONE)</div>
+              {doneCount === 0 ? (
+                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", padding: "4px 12px" }}>No completed tasks yet</div>
               ) : (
-                tasks.slice(0, 5).map((t) => (
-                  <button
-                    key={t.task_id}
-                    type="button"
-                    className="nav-item"
-                    style={{ fontSize: "0.82rem", padding: "7px 12px" }}
-                    onClick={() => setActiveTab("plan")}
-                  >
-                    <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{t.title}</span>
-                  </button>
-                ))
+                tasks
+                  .filter((t) => t.status === "done")
+                  .slice(0, 5)
+                  .map((t) => {
+                    const diff = (t.end_min ?? 0) - (t.deadline_min ?? t.end_min ?? 0);
+                    const diffLabel = diff < 0 ? `${Math.abs(diff)}m early` : diff > 0 ? `${diff}m late` : "on time";
+                    const diffColor = diff <= 0 ? "var(--success)" : "var(--danger)";
+                    return (
+                      <button
+                        key={t.task_id}
+                        type="button"
+                        className="nav-item"
+                        style={{ fontSize: "0.8rem", padding: "7px 10px", justifyContent: "space-between", gap: 6 }}
+                        onClick={() => setActiveTab("history")}
+                        title={`${t.title} · Took ${t.actual_min ?? t.estimated_min}m (${diffLabel})`}
+                      >
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{t.title}</span>
+                        <span className="mono" style={{ fontSize: "0.68rem", color: diffColor, flexShrink: 0 }}>
+                          {t.actual_min ?? t.estimated_min}m · {diffLabel}
+                        </span>
+                      </button>
+                    );
+                  })
               )}
             </div>
           )}
@@ -1497,7 +1509,7 @@ export default function App() {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div className="intel-metric amber">
                 <div className="intel-head"><span>YOUR SPEED</span><i className="bx bx-tachometer" style={{ color: "#f59e0b" }} /></div>
-                <div className="intel-val mono">{insights.population_ratio ?? 1.18}x</div>
+                <div className="intel-val mono">{insights.personal_pace ?? insights.population_ratio ?? 1.18}x</div>
               </div>
               <div className="intel-metric emerald">
                 <div className="intel-head"><span>LEARNED</span><i className="bx bx-brain" style={{ color: "#10b981" }} /></div>
@@ -1506,10 +1518,12 @@ export default function App() {
             </div>
 
             <div className="intel-metric teal">
-              <div className="intel-head"><span>BEST FOCUS HOURS</span><i className="bx bx-sun" style={{ color: "#14b8a6" }} /></div>
-              <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>{peakWindowLabel}</div>
-              <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-                {doneCount} of {tasks.length} tasks finished today
+              <div className="intel-head"><span>TOTAL RESULTS</span><i className="bx bx-bar-chart-alt-2" style={{ color: "#14b8a6" }} /></div>
+              <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>
+                {doneCount} of {tasks.length} done · {insights.completion_rate != null ? `${Math.round(insights.completion_rate * 100)}% on-time` : "No results yet"}
+              </div>
+              <div className="mono" style={{ fontSize: "0.73rem", color: "var(--text-secondary)" }}>
+                Early: {insights.early_count ?? 0} · Late: {insights.late_count ?? 0} · Avg: {insights.avg_actual_min != null ? `${insights.avg_actual_min}m` : "—"}
               </div>
             </div>
 

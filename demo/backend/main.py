@@ -218,12 +218,33 @@ def checkin_task(payload: CheckinInput):
         raise HTTPException(status_code=404, detail="Task not found")
 
     if payload.action == "done":
+        now_val = payload.now_min if payload.now_min is not None else _current_minutes()
+        start_val = int(target.get("start_min") or now_val)
+        actual_min = max(1, now_val - start_val)
+        deadline_val = int(target.get("deadline_min") or target.get("end_min") or now_val)
+        time_diff_min = now_val - deadline_val
+        if time_diff_min < 0:
+            timing_label = f"{abs(time_diff_min)}m before time frame"
+        elif time_diff_min > 0:
+            timing_label = f"{time_diff_min}m after time frame"
+        else:
+            timing_label = "right on time"
+
         target["status"] = "done"
-        target["actual_min"] = target.get("planned_min") or target["estimated_min"]
+        target["actual_min"] = actual_min
+        target["end_min"] = now_val
         upsert_task(target)
         _refit_from_db()
-        log_event("checkin", f"Completed {target['title']}")
-        return {"task": target, "rescheduled": False, "cold_start_w": _model.cold_start_weight(), "explanation": f"Marked '{target['title']}' as done and updated model (w={_model.cold_start_weight()})."}
+        log_event("checkin", f"Completed {target['title']} in {actual_min}m ({timing_label})")
+        return {
+            "task": target,
+            "rescheduled": False,
+            "actual_min": actual_min,
+            "time_diff_min": time_diff_min,
+            "timing_label": timing_label,
+            "cold_start_w": _model.cold_start_weight(),
+            "explanation": f"Completed '{target['title']}' in {actual_min}m ({timing_label}). Model updated (w={_model.cold_start_weight()}).",
+        }
 
     if payload.action in ("delay", "interrupted"):
         cat = (payload.interruption_category or "general").strip().lower()
@@ -290,12 +311,26 @@ def get_insights():
     done = [t for t in tasks if t["status"] == "done"]
     total = len(tasks)
     on_time = sum(1 for t in done if (t.get("end_min") or 0) <= t["deadline_min"])
+    early_count = sum(1 for t in done if (t.get("end_min") or 0) < t["deadline_min"])
+    late_count = sum(1 for t in done if (t.get("end_min") or 0) > t["deadline_min"])
+    avg_actual = round(sum(int(t.get("actual_min") or 0) for t in done) / len(done), 1) if done else None
+    n_learned = _model.user_features.get("n_tasks", 0)
+    personal_pace = (
+        round(float(_model.user_features.get("avg_duration_ratio", _model.population_ratio)), 2)
+        if n_learned > 0
+        else round(_model.population_ratio, 2)
+    )
     return {
         "total_tasks": total,
         "completed_tasks": len(done),
-        "completion_rate": round(on_time / total, 3) if total else None,
+        "on_time_count": on_time,
+        "early_count": early_count,
+        "late_count": late_count,
+        "avg_actual_min": avg_actual,
+        "completion_rate": round(on_time / len(done), 3) if done else None,
         "cold_start_w": _model.cold_start_weight(),
         "population_ratio": round(_model.population_ratio, 2),
+        "personal_pace": personal_pace,
         "peak_window": "9:00 AM - 12:00 PM",
     }
 
