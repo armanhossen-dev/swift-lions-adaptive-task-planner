@@ -702,6 +702,11 @@ body.theme-light .nav-item.active i {
   flex-direction: column;
   min-height: 100vh;
   position: relative;
+  background: radial-gradient(ellipse 70% 35% at 50% 0%, rgba(91, 91, 240, 0.12), transparent 65%);
+}
+
+body.theme-light .main-wrap {
+  background: radial-gradient(ellipse 70% 35% at 50% 0%, rgba(91, 91, 240, 0.06), transparent 65%);
 }
 
 /* Center main area stays fixed in viewport */

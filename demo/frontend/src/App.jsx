@@ -457,6 +457,16 @@ export default function App() {
 
         <div style={{ width: "100%" }}>
           <a
+            href="https://swift-lions-adaptive-task-planner.vercel.app/"
+            target="_blank"
+            rel="noreferrer"
+            title="Project Website"
+            className="nav-item"
+          >
+            <i className="bx bx-globe" />
+            {showLeft && <span>Project Website</span>}
+          </a>
+          <a
             href="https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner"
             target="_blank"
             rel="noreferrer"
