@@ -307,14 +307,34 @@ export default function App() {
 
   return (
     <div className={shellClass}>
-      {/* Left Dashboard Sidebar (expands or collapses to icon rail) */}
+      {/* Left Dashboard Sidebar (Gemini-style clean rail + expanded) */}
       <aside className={`sidebar ${!showLeft ? "collapsed" : ""}`}>
         <div style={{ width: "100%" }}>
           <div className="brand">
-            <span className="brand-monogram" aria-hidden="true">Â</span>
-            {showLeft && <span>AdaptiveTask.ai</span>}
+            <div className="brand-left">
+              <button
+                type="button"
+                className="brand-monogram"
+                onClick={() => setShowLeft((v) => !v)}
+                title={showLeft ? "Collapse sidebar" : "Expand sidebar"}
+              >
+                Â
+              </button>
+              {showLeft && <span>AdaptiveTask.ai</span>}
+            </div>
+            {showLeft && (
+              <button
+                type="button"
+                className="sidebar-toggle-icon"
+                onClick={() => setShowLeft(false)}
+                title="Collapse sidebar"
+                aria-label="Collapse sidebar"
+              >
+                <i className="bx bx-dock-left" />
+              </button>
+            )}
           </div>
-          {showLeft && <div className="sidebar-label">WORKSPACE</div>}
+
           <button type="button" title="Today's Plan" className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>
             <i className="bx bx-calendar-check" />{showLeft && <span>Today&apos;s Plan</span>}
           </button>
@@ -330,9 +350,6 @@ export default function App() {
           <button type="button" title="Evaluation & Baselines" className={`nav-item ${activeTab === "evaluation" ? "active" : ""}`} onClick={() => setActiveTab("evaluation")}>
             <i className="bx bx-bar-chart-alt-2" />{showLeft && <span>Evaluation &amp; Baselines</span>}
           </button>
-          <button type="button" title="Settings" className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
-            <i className="bx bx-cog" />{showLeft && <span>Settings</span>}
-          </button>
           <button type="button" title="About" className={`nav-item ${activeTab === "about" ? "active" : ""}`} onClick={() => setActiveTab("about")}>
             <i className="bx bx-info-circle" />{showLeft && <span>About</span>}
           </button>
@@ -340,31 +357,24 @@ export default function App() {
 
         <div style={{ width: "100%" }}>
           {showLeft && (
-            <div className="sidebar-stats">
+            <div className="sidebar-stats" style={{ marginBottom: 10 }}>
               <div className="stat-row"><span>Cold-Start Blend</span><strong className="mono">w = {insights.cold_start_w ?? 0}</strong></div>
               <div className="stat-bar"><div className="stat-bar-fill" style={{ width: `${coldPct}%` }} /></div>
               <div className="stat-row"><span>Done / Remaining</span><strong className="mono">{doneCount} / {remainingCount}</strong></div>
             </div>
           )}
-          <div className="online-pill" style={{ justifyContent: showLeft ? "space-between" : "center" }}>
-            {showLeft && (
-              <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span className="online-dot" />
-                <span>Planner online</span>
-              </span>
-            )}
-            <button
-              type="button"
-              className="btn"
-              style={{ padding: "5px 9px", fontSize: "0.75rem", display: "inline-flex", alignItems: "center", gap: 5 }}
-              onClick={() => setLightMode((v) => !v)}
-              aria-label="Toggle light or dark theme"
-              title="Toggle light or dark theme"
-            >
-              <i className={`bx ${lightMode ? "bx-moon" : "bx-sun"}`} />
-              {showLeft && <span>{lightMode ? "Dark" : "Light"}</span>}
-            </button>
-          </div>
+          <button type="button" title="Settings" className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
+            <i className="bx bx-cog" />{showLeft && <span>Settings</span>}
+          </button>
+          <button
+            type="button"
+            className="nav-item"
+            onClick={() => setLightMode((v) => !v)}
+            title="Toggle light or dark theme"
+          >
+            <i className={`bx ${lightMode ? "bx-moon" : "bx-sun"}`} />
+            {showLeft && <span>{lightMode ? "Dark Mode" : "Light Mode"}</span>}
+          </button>
         </div>
       </aside>
 

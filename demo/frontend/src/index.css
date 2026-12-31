@@ -62,7 +62,7 @@ body {
 }
 
 .shell.no-left {
-  grid-template-columns: 74px 1fr 320px;
+  grid-template-columns: 68px 1fr 320px;
 }
 
 .shell.no-right {
@@ -70,7 +70,7 @@ body {
 }
 
 .shell.no-left.no-right {
-  grid-template-columns: 74px 1fr;
+  grid-template-columns: 68px 1fr;
 }
 
 @media (max-width: 1080px) {
