@@ -152,6 +152,10 @@ export default function App() {
     await refresh();
   }
 
+  const doneCount = tasks.filter((t) => t.status === "done").length;
+  const remainingCount = tasks.length - doneCount;
+  const coldPct = Math.round((insights.cold_start_w ?? 0) * 100);
+
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -160,14 +164,26 @@ export default function App() {
             <span className="brand-dot" />
             <span>AdaptiveTask.ai</span>
           </div>
-          <button type="button" className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>Today&apos;s Plan</button>
-          <button type="button" className={`nav-item ${activeTab === "history" ? "active" : ""}`} onClick={() => setActiveTab("history")}>Task History</button>
-          <button type="button" className={`nav-item ${activeTab === "insights" ? "active" : ""}`} onClick={() => setActiveTab("insights")}>Behavioral Insights</button>
-          <button type="button" className={`nav-item ${activeTab === "evaluation" ? "active" : ""}`} onClick={() => setActiveTab("evaluation")}>Evaluation &amp; Baselines</button>
+          <div className="sidebar-label">DASHBOARD</div>
+          <button type="button" className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>
+            <span>📅</span><span>Today&apos;s Plan</span>
+          </button>
+          <button type="button" className={`nav-item ${activeTab === "history" ? "active" : ""}`} onClick={() => setActiveTab("history")}>
+            <span>🕘</span><span>Task History</span>
+          </button>
+          <button type="button" className={`nav-item ${activeTab === "insights" ? "active" : ""}`} onClick={() => setActiveTab("insights")}>
+            <span>📈</span><span>Behavioral Insights</span>
+          </button>
+          <button type="button" className={`nav-item ${activeTab === "evaluation" ? "active" : ""}`} onClick={() => setActiveTab("evaluation")}>
+            <span>📊</span><span>Evaluation &amp; Baselines</span>
+          </button>
         </div>
-        <div className="card">
-          <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Cold-Start Blend</div>
-          <div className="mono" style={{ fontSize: "1.05rem", marginTop: 4 }}>w = {insights.cold_start_w ?? 0}</div>
+
+        <div className="sidebar-stats">
+          <div className="stat-row"><span>Done</span><strong className="mono">{doneCount}</strong></div>
+          <div className="stat-row"><span>Remaining</span><strong className="mono">{remainingCount}</strong></div>
+          <div className="stat-row"><span>Personal Weight (w)</span><strong className="mono">{insights.cold_start_w ?? 0}</strong></div>
+          <div className="stat-bar"><div className="stat-bar-fill" style={{ width: `${coldPct}%` }} /></div>
         </div>
       </aside>
 
@@ -179,47 +195,38 @@ export default function App() {
               Personalized via ML duration bounds &amp; Google OR-Tools CP-SAT.
             </p>
 
-            <form onSubmit={handleAdd} style={{ margin: "16px 0 20px", display: "flex", flexDirection: "column", gap: 10 }}>
+            <form onSubmit={handleAdd} className="card" style={{ margin: "16px 0 20px", display: "flex", flexDirection: "column", gap: 12 }}>
               <div style={{ display: "flex", gap: 10 }}>
                 <input
                   className="task-input"
                   value={nlText}
                   onChange={(e) => setNlText(e.target.value)}
-                  placeholder="Add a task... e.g., Study OS video"
+                  placeholder="What do you need to finish?"
                 />
-                <button className="btn btn-primary" type="submit">Schedule with AI</button>
+                <button className="btn btn-primary" type="submit">Add Task</button>
               </div>
-              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
                 <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-                  From
-                  <input type="time" className="task-input" style={{ width: 112, flex: "none", padding: "6px 8px" }} value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+                  From <input type="time" className="task-input" style={{ width: 106, flex: "none", padding: "5px 8px" }} value={startTime} onChange={(e) => setStartTime(e.target.value)} />
                 </label>
                 <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-                  To
-                  <input type="time" className="task-input" style={{ width: 112, flex: "none", padding: "6px 8px" }} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+                  To <input type="time" className="task-input" style={{ width: 106, flex: "none", padding: "5px 8px" }} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
                 </label>
                 <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-                  Est(m)
-                  <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 72, flex: "none", padding: "6px 8px" }} value={estimatedMin} onChange={(e) => setEstimatedMin(e.target.value)} />
+                  Min <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 64, flex: "none", padding: "5px 8px" }} value={estimatedMin} onChange={(e) => setEstimatedMin(e.target.value)} />
                 </label>
-                <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-                  Importance
-                  <select className="task-input" style={{ width: 118, flex: "none", padding: "6px 8px" }} value={priority} onChange={(e) => setPriority(e.target.value)}>
-                    <option value={1}>High (1)</option>
-                    <option value={2}>Medium (2)</option>
-                    <option value={3}>Low (3)</option>
-                  </select>
-                </label>
-                <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
-                  Type
-                  <select className="task-input" style={{ width: 105, flex: "none", padding: "6px 8px" }} value={category} onChange={(e) => setCategory(e.target.value)}>
-                    <option value="coding">coding</option>
-                    <option value="reading">reading</option>
-                    <option value="writing">writing</option>
-                    <option value="lab">lab</option>
-                    <option value="admin">admin</option>
-                  </select>
-                </label>
+                <select className="task-input" style={{ width: 115, flex: "none", padding: "5px 8px" }} value={priority} onChange={(e) => setPriority(e.target.value)} aria-label="Importance">
+                  <option value={1}>High (1)</option>
+                  <option value={2}>Medium (2)</option>
+                  <option value={3}>Low (3)</option>
+                </select>
+                <select className="task-input" style={{ width: 100, flex: "none", padding: "5px 8px" }} value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Category">
+                  <option value="coding">coding</option>
+                  <option value="reading">reading</option>
+                  <option value="writing">writing</option>
+                  <option value="lab">lab</option>
+                  <option value="admin">admin</option>
+                </select>
               </div>
             </form>
 
