@@ -1068,3 +1068,70 @@ body.theme-light .seg-btn.active {
   background: #ffffff;
   transform: translateX(2px);
 }
+
+/* Professional Toast / Status Banners */
+.toast-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-left-width: 3px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  animation: tabIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.toast-banner.indigo { border-left-color: var(--accent-default); }
+.toast-banner.emerald { border-left-color: var(--success); }
+
+.toast-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.toast-icon.indigo { background: rgba(91, 91, 240, 0.14); color: var(--accent-hover); }
+.toast-icon.emerald { background: rgba(52, 211, 153, 0.14); color: var(--success); }
+
+.toast-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.toast-msg {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.toast-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  display: inline-flex;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.toast-close:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}

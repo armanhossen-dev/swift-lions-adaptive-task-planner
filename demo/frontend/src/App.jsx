@@ -687,18 +687,38 @@ export default function App() {
               </div>
 
               {replanSummary && (
-                <div className="alert" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, borderColor: "var(--accent-default)" }}>
-                  <div>
-                    <div className="mono" style={{ fontSize: "0.7rem", color: "var(--accent-hover)", marginBottom: 4 }}>
-                      LIVE REPLAN · {replanSummary.moved} MOVED · {replanSummary.dropped} DROPPED
-                    </div>
-                    <div style={{ fontSize: "0.84rem" }}>{replanSummary.text}</div>
+                <div className="toast-banner indigo">
+                  <div className="toast-icon indigo">
+                    <i className="bx bx-git-branch" />
                   </div>
-                  <button type="button" className="btn" style={{ padding: "2px 8px" }} onClick={() => setReplanSummary(null)} aria-label="Dismiss replan notice">×</button>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="toast-meta">
+                      <span>SCHEDULE UPDATED</span>
+                      <span className="pill-tag">{replanSummary.moved} moved</span>
+                      {replanSummary.dropped > 0 && <span className="pill-tag" style={{ color: "var(--danger)" }}>{replanSummary.dropped} dropped</span>}
+                    </div>
+                    <div className="toast-msg">{replanSummary.text}</div>
+                  </div>
+                  <button type="button" className="toast-close" onClick={() => setReplanSummary(null)} aria-label="Dismiss notice">
+                    <i className="bx bx-x" />
+                  </button>
                 </div>
               )}
 
-              {banner && <div className="alert">{banner}</div>}
+              {banner && (
+                <div className="toast-banner emerald">
+                  <div className="toast-icon emerald">
+                    <i className="bx bx-check-circle" />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="toast-meta"><span>TASK RESULT</span></div>
+                    <div className="toast-msg">{banner}</div>
+                  </div>
+                  <button type="button" className="toast-close" onClick={() => setBanner("")} aria-label="Dismiss notice">
+                    <i className="bx bx-x" />
+                  </button>
+                </div>
+              )}
 
               {tasks.length === 0 ? (
                 <div style={{ minHeight: "48vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 10 }}>

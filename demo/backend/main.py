@@ -223,18 +223,21 @@ def checkin_task(payload: CheckinInput):
         actual_min = max(1, now_val - start_val)
         deadline_val = int(target.get("deadline_min") or target.get("end_min") or now_val)
         time_diff_min = now_val - deadline_val
+        abs_diff = abs(time_diff_min)
+        diff_str = f"{abs_diff // 60}h {abs_diff % 60}m" if abs_diff >= 60 else f"{abs_diff}m"
         if time_diff_min < 0:
-            timing_label = f"{abs(time_diff_min)}m before time frame"
+            timing_label = f"{diff_str} early"
         elif time_diff_min > 0:
-            timing_label = f"{time_diff_min}m after time frame"
+            timing_label = f"{diff_str} late"
         else:
-            timing_label = "right on time"
+            timing_label = "on time"
 
         target["status"] = "done"
         target["actual_min"] = actual_min
         target["end_min"] = now_val
         upsert_task(target)
         _refit_from_db()
+        w_pct = int(round(_model.cold_start_weight() * 100))
         log_event("checkin", f"Completed {target['title']} in {actual_min}m ({timing_label})")
         return {
             "task": target,
@@ -242,8 +245,8 @@ def checkin_task(payload: CheckinInput):
             "actual_min": actual_min,
             "time_diff_min": time_diff_min,
             "timing_label": timing_label,
-            "cold_start_w": _model.cold_start_weight(),
-            "explanation": f"Completed '{target['title']}' in {actual_min}m ({timing_label}). Model updated (w={_model.cold_start_weight()}).",
+            "cold_start_w": round(_model.cold_start_weight(), 2),
+            "explanation": f"Completed \"{target['title']}\" in {actual_min}m ({timing_label}) · Personal learning: {w_pct}%",
         }
 
     if payload.action in ("delay", "interrupted"):
