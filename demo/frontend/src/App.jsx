@@ -159,6 +159,7 @@ export default function App() {
 
   // Google Clock radial picker target: { label, value, onChange }
   const [clockTarget, setClockTarget] = useState(null);
+  const [calAddDay, setCalAddDay] = useState(null);
 
   async function refresh() {
     try {
@@ -499,19 +500,25 @@ export default function App() {
 
                 <div className="card" style={{ marginBottom: 16 }}>
                   <div className="cal-grid">
-                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
-                      <div key={d} className="cal-head">{d}</div>
+                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d, idx) => (
+                      <div key={d} className={`cal-head cal-col-${idx}`}>{d}</div>
                     ))}
                     {cells.map((day, i) => {
-                      if (!day) return <div key={`e-${i}`} className="cal-day muted" />;
+                      const colIdx = i % 7;
+                      if (!day) return <div key={`e-${i}`} className={`cal-day muted cal-col-${colIdx}`} />;
                       const isToday = isCurrentMonth && day === today.getDate();
                       const isSel = day === selectedDay;
                       return (
                         <button
                           key={day}
                           type="button"
-                          className={`cal-day ${isSel ? "selected" : ""}`}
+                          className={`cal-day cal-col-${colIdx} ${isSel ? "selected" : ""}`}
                           onClick={() => setSelectedDay(day)}
+                          onDoubleClick={() => {
+                            setSelectedDay(day);
+                            setCalAddDay(day);
+                          }}
+                          title="Double-click to add task"
                         >
                           <span className="mono" style={{ fontSize: "0.8rem", fontWeight: isToday ? 700 : 500, color: isToday ? "var(--accent-default)" : undefined }}>
                             {day}
@@ -526,6 +533,39 @@ export default function App() {
                     })}
                   </div>
                 </div>
+
+                {calAddDay && (
+                  <form
+                    className="card"
+                    style={{ marginBottom: 16, display: "flex", flexDirection: "column", gap: 10 }}
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      await handleChatSubmit(e);
+                      setCalAddDay(null);
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <strong>New Task — {calMonth.toLocaleDateString("en-US", { month: "short" })} {calAddDay}</strong>
+                      <button type="button" className="btn" onClick={() => setCalAddDay(null)}>Close</button>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <input
+                        className="task-input"
+                        value={nlText}
+                        onChange={(e) => setNlText(e.target.value)}
+                        placeholder="Task title..."
+                        autoFocus
+                      />
+                      <button type="button" className="btn" onClick={() => setClockTarget({ label: "From", value: startTime, onChange: setStartTime })}>
+                        {fmtTime(parseTimeToMin(startTime))}
+                      </button>
+                      <button type="button" className="btn" onClick={() => setClockTarget({ label: "To", value: endTime, onChange: setEndTime })}>
+                        {fmtTime(parseTimeToMin(endTime))}
+                      </button>
+                      <button type="submit" className="btn btn-primary">Add</button>
+                    </div>
+                  </form>
+                )}
 
                 <div className="card">
                   <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>

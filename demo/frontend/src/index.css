@@ -236,10 +236,20 @@ body.theme-light .nav-item.active i {
 .cal-head {
   font-family: "JetBrains Mono", monospace;
   font-size: 0.72rem;
-  color: var(--text-muted);
+  font-weight: 600;
   text-align: center;
-  padding-bottom: 6px;
+  padding: 6px 4px;
+  border-radius: 6px;
 }
+
+/* 7 distinct subtle column tints (Sun -> Sat) */
+.cal-col-0 { background: rgba(244, 63, 94, 0.08); border-color: rgba(244, 63, 94, 0.25); }
+.cal-col-1 { background: rgba(59, 130, 246, 0.08); border-color: rgba(59, 130, 246, 0.25); }
+.cal-col-2 { background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.25); }
+.cal-col-3 { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.25); }
+.cal-col-4 { background: rgba(139, 92, 246, 0.08); border-color: rgba(139, 92, 246, 0.25); }
+.cal-col-5 { background: rgba(6, 182, 212, 0.08); border-color: rgba(6, 182, 212, 0.25); }
+.cal-col-6 { background: rgba(236, 72, 153, 0.08); border-color: rgba(236, 72, 153, 0.25); }
 
 .cal-day {
   min-height: 76px;
