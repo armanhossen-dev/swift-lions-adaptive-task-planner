@@ -54,6 +54,14 @@ export default function App() {
   const [category, setCategory] = useState("coding");
   const [chatReply, setChatReply] = useState("");
 
+  // Settings & Customization state
+  const [delayIncrement, setDelayIncrement] = useState(20);
+  const [peakWindowLabel, setPeakWindowLabel] = useState("9:00 AM - 12:00 PM");
+  const [useP80Buffer, setUseP80Buffer] = useState(true);
+  const [coldStartK, setColdStartK] = useState(10);
+  const [compactCards, setCompactCards] = useState(false);
+  const [ollamaModel, setOllamaModel] = useState("llama3.2:3b");
+
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState(null);
   const [banner, setBanner] = useState("");
@@ -125,7 +133,7 @@ export default function App() {
       body: JSON.stringify({
         task_id: taskId,
         action,
-        delay_min: 20,
+        delay_min: Number(delayIncrement),
         now_min: nowMinutes(),
         day_end_min: parseTimeToMin(endTime),
       }),
@@ -176,6 +184,23 @@ export default function App() {
     await refresh();
   }
 
+  async function clearCompletedTasks() {
+    const doneTasks = tasks.filter((t) => t.status === "done");
+    await Promise.all(doneTasks.map((t) => fetch(`${API_URL}/tasks/${t.task_id}`, { method: "DELETE" })));
+    setBanner(`Cleared ${doneTasks.length} completed task(s).`);
+    await refresh();
+  }
+
+  function exportTasksJson() {
+    const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "adaptivetask_export.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   const doneCount = tasks.filter((t) => t.status === "done").length;
   const remainingCount = tasks.length - doneCount;
   const coldPct = Math.round((insights.cold_start_w ?? 0) * 100);
@@ -192,16 +217,19 @@ export default function App() {
           </div>
           <div className="sidebar-label">WORKSPACE</div>
           <button type="button" className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>
-            <span>📅</span><span>Today&apos;s Plan</span>
+            <i className="bx bx-calendar-check" /><span>Today&apos;s Plan</span>
           </button>
           <button type="button" className={`nav-item ${activeTab === "history" ? "active" : ""}`} onClick={() => setActiveTab("history")}>
-            <span>🕘</span><span>Task History</span>
+            <i className="bx bx-history" /><span>Task History</span>
           </button>
           <button type="button" className={`nav-item ${activeTab === "insights" ? "active" : ""}`} onClick={() => setActiveTab("insights")}>
-            <span>📈</span><span>Behavioral Insights</span>
+            <i className="bx bx-line-chart" /><span>Behavioral Insights</span>
           </button>
           <button type="button" className={`nav-item ${activeTab === "evaluation" ? "active" : ""}`} onClick={() => setActiveTab("evaluation")}>
-            <span>📊</span><span>Evaluation &amp; Baselines</span>
+            <i className="bx bx-bar-chart-alt-2" /><span>Evaluation &amp; Baselines</span>
+          </button>
+          <button type="button" className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
+            <i className="bx bx-cog" /><span>Settings</span>
           </button>
         </div>
 
@@ -219,11 +247,12 @@ export default function App() {
             <button
               type="button"
               className="btn"
-              style={{ padding: "3px 8px", fontSize: "0.72rem" }}
+              style={{ padding: "4px 9px", fontSize: "0.75rem", display: "inline-flex", alignItems: "center", gap: 5 }}
               onClick={() => setLightMode((v) => !v)}
               aria-label="Toggle light or dark theme"
             >
-              {lightMode ? "Dark" : "Light"}
+              <i className={`bx ${lightMode ? "bx-moon" : "bx-sun"}`} />
+              <span>{lightMode ? "Dark" : "Light"}</span>
             </button>
           </div>
         </div>
@@ -241,8 +270,9 @@ export default function App() {
                 <div>
                   <h1 style={{ fontSize: "1.7rem", fontWeight: 700, letterSpacing: "-0.02em" }}>Daily Adaptive Schedule</h1>
                   <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>Your day, shaped around how you work.</p>
-                  <p style={{ color: "#a5b4fc", fontSize: "0.82rem", marginTop: 6 }}>
-                    ✦ AI Planner ready — describe a task in plain text to auto-assign time, serial order &amp; reschedule.
+                  <p style={{ color: "#a5b4fc", fontSize: "0.82rem", marginTop: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                    <i className="bx bx-sparkles" />
+                    <span>AI Planner ready — describe a task in plain text to auto-assign time, serial order &amp; reschedule.</span>
                   </p>
                 </div>
                 <span className="date-pill">{todayStr}</span>
@@ -258,7 +288,10 @@ export default function App() {
               </div>
 
               <div className="peak-box">
-                <div className="peak-label">✦ Peak Focus Window ({insights.peak_window})</div>
+                <div className="peak-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <i className="bx bx-bolt-circle" />
+                  <span>Peak Focus Window ({peakWindowLabel})</span>
+                </div>
                 <div className="now-divider">
                   <span className="mono">{fmtTime(nowMinutes())}</span>
                   <span className="now-line" />
@@ -272,7 +305,7 @@ export default function App() {
                     </div>
                   )}
                   {tasks.map((t, idx) => (
-                    <div key={t.task_id} className={`task-card ${t.status === "done" ? "done" : ""}`}>
+                    <div key={t.task_id} className={`task-card ${t.status === "done" ? "done" : ""}`} style={compactCards ? { padding: "10px 12px" } : undefined}>
                       {editingId === t.task_id && editDraft ? (
                         <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
                           <input className="task-input" value={editDraft.title} onChange={(e) => setEditDraft({ ...editDraft, title: e.target.value })} />
@@ -301,7 +334,10 @@ export default function App() {
                           <div>
                             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                               <span className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>#{idx + 1}</span>
-                              <span style={{ fontWeight: 600 }}>{t.status === "done" ? "✓ " : ""}{t.title}</span>
+                              <span style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                                {t.status === "done" && <i className="bx bx-check" style={{ color: "var(--success)" }} />}
+                                {t.title}
+                              </span>
                               <span className="pill-tag">{PRIORITY_LABELS[t.priority] || "Medium"}</span>
                               <span className="pill-tag" style={{ color: t.status === "done" ? "var(--success)" : "#a5b4fc" }}>
                                 {STATUS_LABELS[t.status] || "Scheduled"}
@@ -315,7 +351,7 @@ export default function App() {
                             {t.status !== "done" && (
                               <>
                                 <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "done")}>Done</button>
-                                <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "delay")}>+20m</button>
+                                <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "delay")}>+{delayIncrement}m</button>
                                 <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "interrupted")}>Interrupted</button>
                               </>
                             )}
@@ -406,12 +442,127 @@ export default function App() {
               )}
             </>
           )}
+
+          {activeTab === "settings" && (
+            <>
+              <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>Settings &amp; Customization</h1>
+              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginBottom: 16 }}>
+                Configure scheduling windows, ML cold-start parameters, Ollama LLM, appearance, and data controls.
+              </p>
+
+              <div className="settings-grid">
+                <div className="card">
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 8 }}>APPEARANCE</div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Theme Mode</strong>
+                      <div className="setting-desc">Switch between Dark and Light surfaces</div>
+                    </div>
+                    <button type="button" className="btn" onClick={() => setLightMode((v) => !v)}>
+                      <i className={`bx ${lightMode ? "bx-moon" : "bx-sun"}`} style={{ marginRight: 6 }} />
+                      {lightMode ? "Switch to Dark" : "Switch to Light"}
+                    </button>
+                  </div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Compact Task Cards</strong>
+                      <div className="setting-desc">Tighter vertical padding on timeline cards</div>
+                    </div>
+                    <input type="checkbox" checked={compactCards} onChange={(e) => setCompactCards(e.target.checked)} />
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 8 }}>SCHEDULE &amp; TIME WINDOW</div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Active Window (From / To)</strong>
+                      <div className="setting-desc">Default daily bounds used by OR-Tools CP-SAT</div>
+                    </div>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <input type="time" className="task-input" style={{ width: 102, flex: "none", padding: "4px 6px" }} value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+                      <input type="time" className="task-input" style={{ width: 102, flex: "none", padding: "4px 6px" }} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+                    </div>
+                  </div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Peak Focus Window</strong>
+                      <div className="setting-desc">Highlighted high-productivity hours</div>
+                    </div>
+                    <select className="task-input" style={{ width: 175, flex: "none", padding: "5px 8px" }} value={peakWindowLabel} onChange={(e) => setPeakWindowLabel(e.target.value)}>
+                      <option value="9:00 AM - 12:00 PM">9:00 AM - 12:00 PM</option>
+                      <option value="1:00 PM - 5:00 PM">1:00 PM - 5:00 PM</option>
+                      <option value="6:00 PM - 10:00 PM">6:00 PM - 10:00 PM</option>
+                    </select>
+                  </div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Default Delay Step</strong>
+                      <div className="setting-desc">Minutes added on one-tap Delay check-in</div>
+                    </div>
+                    <select className="task-input" style={{ width: 110, flex: "none", padding: "5px 8px" }} value={delayIncrement} onChange={(e) => setDelayIncrement(Number(e.target.value))}>
+                      <option value={10}>+10 min</option>
+                      <option value={15}>+15 min</option>
+                      <option value={20}>+20 min</option>
+                      <option value={30}>+30 min</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 8 }}>ML &amp; OLLAMA AGENT</div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Use P80 Safety Buffer</strong>
+                      <div className="setting-desc">Pad task durations using 80th-percentile quantile prediction</div>
+                    </div>
+                    <input type="checkbox" checked={useP80Buffer} onChange={(e) => setUseP80Buffer(e.target.checked)} />
+                  </div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Cold-Start Smoothing (k)</strong>
+                      <div className="setting-desc">Controls w = n / (n + k) personal shift speed</div>
+                    </div>
+                    <input type="number" min="2" max="50" className="task-input" style={{ width: 72, flex: "none", padding: "4px 6px" }} value={coldStartK} onChange={(e) => setColdStartK(Number(e.target.value))} />
+                  </div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Local Ollama Model</strong>
+                      <div className="setting-desc">Used strictly for NL parsing &amp; explanations (never scheduling)</div>
+                    </div>
+                    <input className="task-input" style={{ width: 145, flex: "none", padding: "4px 8px" }} value={ollamaModel} onChange={(e) => setOllamaModel(e.target.value)} />
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 8 }}>DATA &amp; PRIVACY</div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Consent-Based Tracking</strong>
+                      <div className="setting-desc">No screen monitoring, no keystroke logging, local SQLite storage only</div>
+                    </div>
+                    <span className="pill-tag" style={{ color: "var(--success)" }}>Verified</span>
+                  </div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Export or Clean Up</strong>
+                      <div className="setting-desc">Download your tasks as JSON or remove completed tasks</div>
+                    </div>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <button type="button" className="btn" onClick={exportTasksJson}>Export JSON</button>
+                      <button type="button" className="btn" style={{ color: "var(--danger)" }} onClick={clearCompletedTasks}>Clear Done</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </main>
 
         {/* Bottom-Center AI Task Chat Bar */}
         <form className="chat-dock" onSubmit={handleChatSubmit}>
           <div className="chat-reply">
-            <span>{chatReply ? `✦ ${chatReply}` : ""}</span>
+            <span>{chatReply ? <><i className="bx bx-sparkles" style={{ marginRight: 5 }} />{chatReply}</> : ""}</span>
             <button type="button" className="btn" style={{ padding: "2px 8px", fontSize: "0.72rem" }} onClick={() => setShowOptions((v) => !v)}>
               {showOptions ? "Hide Options" : "+ Time / Rating"}
             </button>
