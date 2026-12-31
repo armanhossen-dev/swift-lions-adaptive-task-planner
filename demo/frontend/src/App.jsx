@@ -209,10 +209,10 @@ export default function App() {
   const [clockTarget, setClockTarget] = useState(null);
   const [calAddDay, setCalAddDay] = useState(null);
 
-  async function refresh() {
+  async function refresh(overrideStartMin = null, overrideEndMin = null) {
     try {
-      const startMin = Math.max(nowMinutes(), parseTimeToMin(startTime));
-      const endMin = parseTimeToMin(endTime);
+      const startMin = overrideStartMin ?? Math.max(nowMinutes(), parseTimeToMin(startTime));
+      const endMin = overrideEndMin ?? 23 * 60 + 59;
       const [schedRes, insRes, evalRes, modRes] = await Promise.all([
         fetch(`${API_URL}/schedule?day_start_min=${startMin}&day_end_min=${endMin}`),
         fetch(`${API_URL}/insights`),
@@ -307,7 +307,8 @@ export default function App() {
     setChatReply(
       `Scheduled "${data.task.title}" (${PRIORITY_LABELS[data.task.priority]}, ${data.task.category}, Est ${minToDurationHHMM(data.task.estimated_min)}) and re-solved timeline.`
     );
-    await refresh();
+    setActiveTab("plan");
+    await refresh(liveStartMin, 23 * 60 + 59);
   }
 
   async function handleCheckin(taskId, action) {
