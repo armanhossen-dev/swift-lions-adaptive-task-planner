@@ -6,6 +6,16 @@ This folder contains the working research prototype, multi-seed evaluation suite
 
 ---
 
+## Prototype UI
+
+### Full Workspace (Expanded Sidebar & Live Assistant)
+![AdaptiveTask.ai Full Workspace](assets/ui-expanded.jpg)
+
+### Focused Mode (Icon Sidebar & Minimized Assistant Pill)
+![AdaptiveTask.ai Focused Mode](assets/ui-minimal.jpg)
+
+---
+
 ## Documentation Index
 - [Architecture](architecture.md) — Closed-loop pipeline (`Simulator → Features → ML → CP-SAT → Rescheduler → Ollama`) and module roles
 - [Implementation Details](details.md) — `TASK_SCHEMA`, quantile/cold-start math, FastAPI endpoints, and run commands
