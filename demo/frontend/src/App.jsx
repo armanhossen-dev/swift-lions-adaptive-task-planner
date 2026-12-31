@@ -307,65 +307,66 @@ export default function App() {
 
   return (
     <div className={shellClass}>
-      {/* Left Dashboard Sidebar */}
-      {showLeft && (
-        <aside className="sidebar">
-          <div>
-            <div className="brand" style={{ justifyContent: "space-between" }}>
-              <span>AdaptiveTask.ai</span>
-              <button type="button" className="btn" style={{ padding: "3px 7px" }} onClick={() => setShowLeft(false)} title="Hide left sidebar">
-                <i className="bx bx-chevrons-left" />
-              </button>
-            </div>
-            <div className="sidebar-label">WORKSPACE</div>
-            <button type="button" className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>
-              <i className="bx bx-calendar-check" /><span>Today&apos;s Plan</span>
-            </button>
-            <button type="button" className={`nav-item ${activeTab === "calendar" ? "active" : ""}`} onClick={() => setActiveTab("calendar")}>
-              <i className="bx bx-calendar" /><span>Calendar</span>
-            </button>
-            <button type="button" className={`nav-item ${activeTab === "history" ? "active" : ""}`} onClick={() => setActiveTab("history")}>
-              <i className="bx bx-history" /><span>Task History</span>
-            </button>
-            <button type="button" className={`nav-item ${activeTab === "insights" ? "active" : ""}`} onClick={() => setActiveTab("insights")}>
-              <i className="bx bx-line-chart" /><span>Behavioral Insights</span>
-            </button>
-            <button type="button" className={`nav-item ${activeTab === "evaluation" ? "active" : ""}`} onClick={() => setActiveTab("evaluation")}>
-              <i className="bx bx-bar-chart-alt-2" /><span>Evaluation &amp; Baselines</span>
-            </button>
-            <button type="button" className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
-              <i className="bx bx-cog" /><span>Settings</span>
-            </button>
-            <button type="button" className={`nav-item ${activeTab === "about" ? "active" : ""}`} onClick={() => setActiveTab("about")}>
-              <i className="bx bx-info-circle" /><span>About</span>
-            </button>
+      {/* Left Dashboard Sidebar (expands or collapses to icon rail) */}
+      <aside className={`sidebar ${!showLeft ? "collapsed" : ""}`}>
+        <div style={{ width: "100%" }}>
+          <div className="brand">
+            <span className="brand-monogram" aria-hidden="true">Â</span>
+            {showLeft && <span>AdaptiveTask.ai</span>}
           </div>
+          {showLeft && <div className="sidebar-label">WORKSPACE</div>}
+          <button type="button" title="Today's Plan" className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>
+            <i className="bx bx-calendar-check" />{showLeft && <span>Today&apos;s Plan</span>}
+          </button>
+          <button type="button" title="Calendar" className={`nav-item ${activeTab === "calendar" ? "active" : ""}`} onClick={() => setActiveTab("calendar")}>
+            <i className="bx bx-calendar" />{showLeft && <span>Calendar</span>}
+          </button>
+          <button type="button" title="Task History" className={`nav-item ${activeTab === "history" ? "active" : ""}`} onClick={() => setActiveTab("history")}>
+            <i className="bx bx-history" />{showLeft && <span>Task History</span>}
+          </button>
+          <button type="button" title="Behavioral Insights" className={`nav-item ${activeTab === "insights" ? "active" : ""}`} onClick={() => setActiveTab("insights")}>
+            <i className="bx bx-line-chart" />{showLeft && <span>Behavioral Insights</span>}
+          </button>
+          <button type="button" title="Evaluation & Baselines" className={`nav-item ${activeTab === "evaluation" ? "active" : ""}`} onClick={() => setActiveTab("evaluation")}>
+            <i className="bx bx-bar-chart-alt-2" />{showLeft && <span>Evaluation &amp; Baselines</span>}
+          </button>
+          <button type="button" title="Settings" className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
+            <i className="bx bx-cog" />{showLeft && <span>Settings</span>}
+          </button>
+          <button type="button" title="About" className={`nav-item ${activeTab === "about" ? "active" : ""}`} onClick={() => setActiveTab("about")}>
+            <i className="bx bx-info-circle" />{showLeft && <span>About</span>}
+          </button>
+        </div>
 
-          <div>
+        <div style={{ width: "100%" }}>
+          {showLeft && (
             <div className="sidebar-stats">
               <div className="stat-row"><span>Cold-Start Blend</span><strong className="mono">w = {insights.cold_start_w ?? 0}</strong></div>
               <div className="stat-bar"><div className="stat-bar-fill" style={{ width: `${coldPct}%` }} /></div>
               <div className="stat-row"><span>Done / Remaining</span><strong className="mono">{doneCount} / {remainingCount}</strong></div>
             </div>
-            <div className="online-pill" style={{ justifyContent: "space-between" }}>
+          )}
+          <div className="online-pill" style={{ justifyContent: showLeft ? "space-between" : "center" }}>
+            {showLeft && (
               <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span className="online-dot" />
                 <span>Planner online</span>
               </span>
-              <button
-                type="button"
-                className="btn"
-                style={{ padding: "4px 9px", fontSize: "0.75rem", display: "inline-flex", alignItems: "center", gap: 5 }}
-                onClick={() => setLightMode((v) => !v)}
-                aria-label="Toggle light or dark theme"
-              >
-                <i className={`bx ${lightMode ? "bx-moon" : "bx-sun"}`} />
-                <span>{lightMode ? "Dark" : "Light"}</span>
-              </button>
-            </div>
+            )}
+            <button
+              type="button"
+              className="btn"
+              style={{ padding: "5px 9px", fontSize: "0.75rem", display: "inline-flex", alignItems: "center", gap: 5 }}
+              onClick={() => setLightMode((v) => !v)}
+              aria-label="Toggle light or dark theme"
+              title="Toggle light or dark theme"
+            >
+              <i className={`bx ${lightMode ? "bx-moon" : "bx-sun"}`} />
+              {showLeft && <span>{lightMode ? "Dark" : "Light"}</span>}
+            </button>
           </div>
-        </aside>
-      )}
+        </div>
+      </aside>
 
       {/* Center Workspace + Bottom AI Chat */}
       <div className="main-wrap">
