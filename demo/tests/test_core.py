@@ -72,7 +72,7 @@ def test_fastapi_endpoints(tmp_path, monkeypatch):
     assert r.status_code == 200
     task_id = r.json()["task"]["task_id"]
 
-    sched_r = client.get("/schedule")
+    sched_r = client.get("/schedule?day_start_min=540&day_end_min=1380")
     assert sched_r.status_code == 200
     assert len(sched_r.json()["scheduled"]) >= 1
 

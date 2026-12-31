@@ -18,12 +18,12 @@ class AdaptivePlanner:
         self,
         tasks: List[Dict[str, Any]],
         day_start_min: int = 8 * 60,
-        day_end_min: int = 22 * 60,
+        day_end_min: int = 23 * 60 + 59,
         use_p80_buffer: bool = True,
         use_peak_windows: bool = True,
     ) -> Dict[str, Any]:
-        if not tasks:
-            return {"scheduled": [], "dropped": []}
+        if not tasks or day_end_min - day_start_min < 10:
+            return {"scheduled": [], "dropped": list(tasks)}
 
         cp = cp_model.CpModel()
         intervals = []
@@ -57,7 +57,7 @@ class AdaptivePlanner:
             priority_weight = {1: 300, 2: 180, 3: 90}.get(int(task.get("priority", 2)), 150)
 
             # Reward scheduling high-priority tasks, penalize lateness
-            objective_terms.append(is_present * priority_weight * 10)
+            objective_terms.append(is_present * priority_weight * 100)
             objective_terms.append(-lateness * 15)
 
             if use_peak_windows:

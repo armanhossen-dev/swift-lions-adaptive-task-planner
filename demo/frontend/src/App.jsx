@@ -11,22 +11,38 @@ function fmtTime(min) {
   return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
+function nowMinutes() {
+  const d = new Date();
+  return d.getHours() * 60 + d.getMinutes();
+}
+
+function parseTimeToMin(hhmm) {
+  const [h, m] = (hhmm || "23:59").split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+
 export default function App() {
   const [tasks, setTasks] = useState([]);
   const [insights, setInsights] = useState({ cold_start_w: 0, completion_rate: null, peak_window: "9:00 AM - 12:00 PM" });
   const [nlText, setNlText] = useState("");
+  const [endTime, setEndTime] = useState("23:59");
   const [banner, setBanner] = useState("");
 
   async function refresh() {
     try {
+      const startMin = nowMinutes();
+      const endMin = parseTimeToMin(endTime);
       const [schedRes, insRes] = await Promise.all([
-        fetch(`${API_URL}/schedule`),
+        fetch(`${API_URL}/schedule?day_start_min=${startMin}&day_end_min=${endMin}`),
         fetch(`${API_URL}/insights`),
       ]);
       const sched = await schedRes.json();
       const ins = await insRes.json();
       setTasks(sched.scheduled || []);
       setInsights(ins);
+      if (sched.dropped && sched.dropped.length > 0) {
+        setBanner(`${sched.dropped.length} task(s) could not fit before ${fmtTime(endMin)}. Extend your end time or reduce scope.`);
+      }
     } catch {
       setBanner("Backend offline — start FastAPI on port 8000 to run live scheduling.");
     }
@@ -34,7 +50,7 @@ export default function App() {
 
   useEffect(() => {
     refresh();
-  }, []);
+  }, [endTime]);
 
   async function handleAdd(e) {
     e.preventDefault();
@@ -42,7 +58,7 @@ export default function App() {
     await fetch(`${API_URL}/tasks/parse`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: nlText }),
+      body: JSON.stringify({ text: nlText, end_time_min: parseTimeToMin(endTime) }),
     });
     setNlText("");
     await refresh();
@@ -52,7 +68,13 @@ export default function App() {
     const res = await fetch(`${API_URL}/checkin`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ task_id: taskId, action, delay_min: 20, now_min: 14 * 60 }),
+      body: JSON.stringify({
+        task_id: taskId,
+        action,
+        delay_min: 20,
+        now_min: nowMinutes(),
+        day_end_min: parseTimeToMin(endTime),
+      }),
     });
     const data = await res.json();
     if (data.explanation) setBanner(data.explanation);
@@ -91,6 +113,17 @@ export default function App() {
             onChange={(e) => setNlText(e.target.value)}
             placeholder="Add a task naturally... e.g., Finish OS assignment 60m by 6pm"
           />
+          <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.78rem", color: "var(--text-secondary)" }}>
+            End
+            <input
+              type="time"
+              className="task-input"
+              style={{ width: 120, flex: "none" }}
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
+              aria-label="Available until end time"
+            />
+          </label>
           <button className="btn btn-primary" type="submit">Schedule with AI</button>
         </form>
 

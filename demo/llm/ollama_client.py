@@ -19,7 +19,7 @@ class ParsedTask(BaseModel):
     category: str = "coding"
     priority: int = Field(default=2, ge=1, le=3)
     estimated_min: int = Field(default=45, ge=10, le=360)
-    deadline_hour: int = Field(default=18, ge=9, le=22)
+    deadline_hour: int = Field(default=23, ge=9, le=23)
 
 
 def _call_ollama(prompt: str, model: str = "llama3.2:3b", timeout_sec: float = 3.0) -> str | None:
@@ -74,12 +74,12 @@ def parse_natural_task(text: str) -> ParsedTask:
     est = int(dur_match.group(1)) if dur_match else 45
 
     hr_match = re.search(r"(\d{1,2})\s*(am|pm)", lower)
-    deadline_hr = 18
+    deadline_hr = 23
     if hr_match:
         h = int(hr_match.group(1))
         if hr_match.group(2) == "pm" and h < 12:
             h += 12
-        deadline_hr = max(9, min(22, h))
+        deadline_hr = max(9, min(23, h))
 
     return ParsedTask(
         title=text.strip()[:80] or "Untitled Task",

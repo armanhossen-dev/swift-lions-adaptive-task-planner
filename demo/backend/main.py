@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 import uuid
 from typing import Optional
 import pandas as pd
@@ -40,24 +41,32 @@ class TaskCreate(BaseModel):
     category: str = "coding"
     priority: int = Field(default=2, ge=1, le=3)
     estimated_min: int = Field(default=45, ge=10, le=360)
-    deadline_min: int = Field(default=18 * 60, ge=8 * 60, le=22 * 60)
+    deadline_min: int = Field(default=23 * 60 + 59, ge=8 * 60, le=23 * 60 + 59)
 
 
 class NaturalTaskInput(BaseModel):
     text: str = Field(..., min_length=1)
+    end_time_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
 
 
 class CheckinInput(BaseModel):
     task_id: str
     action: str  # done | delay | interrupted
     delay_min: int = 20
-    now_min: int = 14 * 60
+    now_min: Optional[int] = None
+    day_end_min: int = 23 * 60 + 59
 
 
 class ReplanInput(BaseModel):
-    now_min: int = 14 * 60
+    now_min: Optional[int] = None
+    day_end_min: int = 23 * 60 + 59
     reason: str = "manual replan"
     delay_extra_min: int = 0
+
+
+def _current_minutes() -> int:
+    now = datetime.now()
+    return now.hour * 60 + now.minute
 
 
 @app.get("/health")
@@ -83,13 +92,14 @@ def create_task(payload: TaskCreate):
 @app.post("/tasks/parse")
 def parse_task_endpoint(payload: NaturalTaskInput):
     parsed = parse_natural_task(payload.text)
+    deadline_min = payload.end_time_min if payload.end_time_min is not None else min(23 * 60 + 59, parsed.deadline_hour * 60)
     task = {
         "task_id": f"t_{uuid.uuid4().hex[:8]}",
         "title": parsed.title,
         "category": parsed.category,
         "priority": parsed.priority,
         "estimated_min": parsed.estimated_min,
-        "deadline_min": parsed.deadline_hour * 60,
+        "deadline_min": deadline_min,
         "status": "queued",
     }
     upsert_task(task)
@@ -97,7 +107,7 @@ def parse_task_endpoint(payload: NaturalTaskInput):
 
 
 @app.get("/schedule")
-def get_schedule(day_start_min: int = 8 * 60):
+def get_schedule(day_start_min: Optional[int] = None, day_end_min: int = 23 * 60 + 59):
     tasks = list_tasks()
     done_tasks = [t for t in tasks if t["status"] == "done"]
     pending = [t for t in tasks if t["status"] != "done"]
@@ -105,7 +115,11 @@ def get_schedule(day_start_min: int = 8 * 60):
     if not pending:
         return {"scheduled": done_tasks, "dropped": [], "cold_start_w": _model.cold_start_weight()}
 
-    plan = _planner.plan(pending, day_start_min=day_start_min)
+    base_start = day_start_min if day_start_min is not None else _current_minutes()
+    max_done_end = max((t.get("end_min") or 0 for t in done_tasks), default=0)
+    effective_start = max(base_start, max_done_end)
+
+    plan = _planner.plan(pending, day_start_min=effective_start, day_end_min=day_end_min)
     for item in plan["scheduled"]:
         upsert_task(item)
 
@@ -114,6 +128,7 @@ def get_schedule(day_start_min: int = 8 * 60):
         "scheduled": combined,
         "dropped": plan["dropped"],
         "cold_start_w": _model.cold_start_weight(),
+        "effective_start_min": effective_start,
     }
 
 
@@ -138,10 +153,12 @@ def checkin_task(payload: CheckinInput):
         target["status"] = "interrupted" if payload.action == "interrupted" else "queued"
         upsert_task(target)
 
+        now_val = payload.now_min if payload.now_min is not None else _current_minutes()
         res = reschedule_remaining(
             current_schedule=list_tasks(),
-            now_min=payload.now_min,
+            now_min=now_val,
             planner=_planner,
+            day_end_min=payload.day_end_min,
             delay_extra_min=payload.delay_min,
         )
         for item in res["schedule"]:
@@ -166,10 +183,12 @@ def checkin_task(payload: CheckinInput):
 
 @app.post("/replan")
 def replan_endpoint(payload: ReplanInput):
+    now_val = payload.now_min if payload.now_min is not None else _current_minutes()
     res = reschedule_remaining(
         current_schedule=list_tasks(),
-        now_min=payload.now_min,
+        now_min=now_val,
         planner=_planner,
+        day_end_min=payload.day_end_min,
         delay_extra_min=payload.delay_extra_min,
     )
     for item in res["schedule"]:
