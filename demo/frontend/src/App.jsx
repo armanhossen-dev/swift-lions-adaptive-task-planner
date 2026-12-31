@@ -343,9 +343,7 @@ export default function App() {
       const nextNow = nowMinutes();
       setStartTime(minToHHMM(nextNow));
       setEndTime(minToHHMM(Math.min(23 * 60 + 59, nextNow + durMin)));
-      setChatReply(
-        `Scheduled "${data.task.title}" (${PRIORITY_LABELS[data.task.priority]}, ${data.task.category}, Est ${minToDurationHHMM(data.task.estimated_min)}) and re-solved timeline.`
-      );
+      setChatReply("");
       setActiveTab("plan");
       await refresh(liveStartMin, 23 * 60 + 59);
     } catch {
