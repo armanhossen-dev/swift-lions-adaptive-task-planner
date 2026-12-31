@@ -123,6 +123,8 @@ function ClockPicker({ label, value, onConfirm, onClose }) {
 export default function App() {
   const [activeTab, setActiveTab] = useState("plan");
   const [lightMode, setLightMode] = useState(false);
+  const [showLeft, setShowLeft] = useState(true);
+  const [showRight, setShowRight] = useState(true);
   const [tasks, setTasks] = useState([]);
   const [insights, setInsights] = useState({ cold_start_w: 0, completion_rate: null, peak_window: "9:00 AM - 12:00 PM" });
   const [evalData, setEvalData] = useState(null);
@@ -301,64 +303,88 @@ export default function App() {
   const coldPct = Math.round((insights.cold_start_w ?? 0) * 100);
   const todayStr = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
-  return (
-    <div className="shell">
-      {/* Left Dashboard Sidebar */}
-      <aside className="sidebar">
-        <div>
-          <div className="brand">
-            <span className="brand-dot" />
-            <span>AdaptiveTask.ai</span>
-          </div>
-          <div className="sidebar-label">WORKSPACE</div>
-          <button type="button" className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>
-            <i className="bx bx-calendar-check" /><span>Today&apos;s Plan</span>
-          </button>
-          <button type="button" className={`nav-item ${activeTab === "calendar" ? "active" : ""}`} onClick={() => setActiveTab("calendar")}>
-            <i className="bx bx-calendar" /><span>Calendar</span>
-          </button>
-          <button type="button" className={`nav-item ${activeTab === "history" ? "active" : ""}`} onClick={() => setActiveTab("history")}>
-            <i className="bx bx-history" /><span>Task History</span>
-          </button>
-          <button type="button" className={`nav-item ${activeTab === "insights" ? "active" : ""}`} onClick={() => setActiveTab("insights")}>
-            <i className="bx bx-line-chart" /><span>Behavioral Insights</span>
-          </button>
-          <button type="button" className={`nav-item ${activeTab === "evaluation" ? "active" : ""}`} onClick={() => setActiveTab("evaluation")}>
-            <i className="bx bx-bar-chart-alt-2" /><span>Evaluation &amp; Baselines</span>
-          </button>
-          <button type="button" className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
-            <i className="bx bx-cog" /><span>Settings</span>
-          </button>
-        </div>
+  const shellClass = `shell${showLeft ? "" : " no-left"}${showRight ? "" : " no-right"}`;
 
-        <div>
-          <div className="sidebar-stats">
-            <div className="stat-row"><span>Cold-Start Blend</span><strong className="mono">w = {insights.cold_start_w ?? 0}</strong></div>
-            <div className="stat-bar"><div className="stat-bar-fill" style={{ width: `${coldPct}%` }} /></div>
-            <div className="stat-row"><span>Done / Remaining</span><strong className="mono">{doneCount} / {remainingCount}</strong></div>
-          </div>
-          <div className="online-pill" style={{ justifyContent: "space-between" }}>
-            <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span className="online-dot" />
-              <span>Planner online</span>
-            </span>
-            <button
-              type="button"
-              className="btn"
-              style={{ padding: "4px 9px", fontSize: "0.75rem", display: "inline-flex", alignItems: "center", gap: 5 }}
-              onClick={() => setLightMode((v) => !v)}
-              aria-label="Toggle light or dark theme"
-            >
-              <i className={`bx ${lightMode ? "bx-moon" : "bx-sun"}`} />
-              <span>{lightMode ? "Dark" : "Light"}</span>
+  return (
+    <div className={shellClass}>
+      {/* Left Dashboard Sidebar */}
+      {showLeft && (
+        <aside className="sidebar">
+          <div>
+            <div className="brand" style={{ justifyContent: "space-between" }}>
+              <span>AdaptiveTask.ai</span>
+              <button type="button" className="btn" style={{ padding: "3px 7px" }} onClick={() => setShowLeft(false)} title="Hide left sidebar">
+                <i className="bx bx-chevrons-left" />
+              </button>
+            </div>
+            <div className="sidebar-label">WORKSPACE</div>
+            <button type="button" className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>
+              <i className="bx bx-calendar-check" /><span>Today&apos;s Plan</span>
+            </button>
+            <button type="button" className={`nav-item ${activeTab === "calendar" ? "active" : ""}`} onClick={() => setActiveTab("calendar")}>
+              <i className="bx bx-calendar" /><span>Calendar</span>
+            </button>
+            <button type="button" className={`nav-item ${activeTab === "history" ? "active" : ""}`} onClick={() => setActiveTab("history")}>
+              <i className="bx bx-history" /><span>Task History</span>
+            </button>
+            <button type="button" className={`nav-item ${activeTab === "insights" ? "active" : ""}`} onClick={() => setActiveTab("insights")}>
+              <i className="bx bx-line-chart" /><span>Behavioral Insights</span>
+            </button>
+            <button type="button" className={`nav-item ${activeTab === "evaluation" ? "active" : ""}`} onClick={() => setActiveTab("evaluation")}>
+              <i className="bx bx-bar-chart-alt-2" /><span>Evaluation &amp; Baselines</span>
+            </button>
+            <button type="button" className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
+              <i className="bx bx-cog" /><span>Settings</span>
+            </button>
+            <button type="button" className={`nav-item ${activeTab === "about" ? "active" : ""}`} onClick={() => setActiveTab("about")}>
+              <i className="bx bx-info-circle" /><span>About</span>
             </button>
           </div>
-        </div>
-      </aside>
+
+          <div>
+            <div className="sidebar-stats">
+              <div className="stat-row"><span>Cold-Start Blend</span><strong className="mono">w = {insights.cold_start_w ?? 0}</strong></div>
+              <div className="stat-bar"><div className="stat-bar-fill" style={{ width: `${coldPct}%` }} /></div>
+              <div className="stat-row"><span>Done / Remaining</span><strong className="mono">{doneCount} / {remainingCount}</strong></div>
+            </div>
+            <div className="online-pill" style={{ justifyContent: "space-between" }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span className="online-dot" />
+                <span>Planner online</span>
+              </span>
+              <button
+                type="button"
+                className="btn"
+                style={{ padding: "4px 9px", fontSize: "0.75rem", display: "inline-flex", alignItems: "center", gap: 5 }}
+                onClick={() => setLightMode((v) => !v)}
+                aria-label="Toggle light or dark theme"
+              >
+                <i className={`bx ${lightMode ? "bx-moon" : "bx-sun"}`} />
+                <span>{lightMode ? "Dark" : "Light"}</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      )}
 
       {/* Center Workspace + Bottom AI Chat */}
       <div className="main-wrap">
         <main className="main">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, gap: 8 }}>
+            <div>
+              {!showLeft && (
+                <button type="button" className="btn" onClick={() => setShowLeft(true)}>
+                  <i className="bx bx-menu" style={{ marginRight: 5 }} />Sidebar
+                </button>
+              )}
+            </div>
+            <div>
+              <button type="button" className="btn" onClick={() => setShowRight((v) => !v)}>
+                <i className={`bx ${showRight ? "bx-chevrons-right" : "bx-layout"}`} style={{ marginRight: 5 }} />
+                {showRight ? "Hide Insights" : "Show Insights"}
+              </button>
+            </div>
+          </div>
           {activeTab === "plan" && (
             <>
               <div className="main-header">
@@ -782,6 +808,37 @@ export default function App() {
               </div>
             </>
           )}
+
+          {activeTab === "about" && (
+            <>
+              <h1 style={{ fontSize: "1.6rem", fontWeight: 700, marginBottom: 14 }}>About AdaptiveTask.ai</h1>
+              <div className="settings-grid">
+                <div className="card">
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>PROJECT</div>
+                  <strong>A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling</strong>
+                  <p style={{ color: "var(--text-secondary)", fontSize: "0.86rem", marginTop: 8 }}>
+                    Team Swift Lions · Project ID: PRJ-fall-2026-12485 · Daffodil International University (Dept. of CSE)
+                  </p>
+                  <p style={{ color: "var(--text-muted)", fontSize: "0.82rem", marginTop: 6 }}>
+                    Student: Md. Arman Hossen Ripon (241-15-883) · Supervisors: Ms. Shayla Sharmin &amp; Mr. Md Assaduzzaman
+                  </p>
+                </div>
+                <div className="card">
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>ARCHITECTURE</div>
+                  <p style={{ color: "var(--text-secondary)", fontSize: "0.86rem" }}>
+                    Python, FastAPI, SQLite, React, scikit-learn (P50/P80 Quantile Regression), Google OR-Tools (CP-SAT), Ollama (NL parsing &amp; explanations), Pandas, Matplotlib.
+                  </p>
+                </div>
+                <div className="card">
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>LINKS</div>
+                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 6 }}>
+                    <a className="btn" href="https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner" target="_blank" rel="noreferrer">GitHub Repo</a>
+                    <a className="btn" href="https://www.armanhossen.is-a.dev/adaptive-task-planner" target="_blank" rel="noreferrer">Portfolio</a>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </main>
 
         {/* Bottom-Center AI Task Chat Bar */}
@@ -836,60 +893,62 @@ export default function App() {
       </div>
 
       {/* Right Panel: Behavioral Model & Evaluation Snapshot */}
-      <aside className="right-panel">
-        <div>
-          <div className="mono" style={{ fontSize: "0.7rem", color: "var(--text-muted)", letterSpacing: "0.08em" }}>
-            PLANNER INTELLIGENCE
+      {showRight && (
+        <aside className="right-panel">
+          <div>
+            <div className="mono" style={{ fontSize: "0.7rem", color: "var(--text-muted)", letterSpacing: "0.08em" }}>
+              PLANNER INTELLIGENCE
+            </div>
+            <h2 style={{ fontSize: "1.15rem", fontWeight: 700, marginTop: 4 }}>Behavioral Model &amp; Evaluation Snapshot</h2>
           </div>
-          <h2 style={{ fontSize: "1.15rem", fontWeight: 700, marginTop: 4 }}>Behavioral Model &amp; Evaluation Snapshot</h2>
-        </div>
 
-        <div className="card">
-          <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>Personal Pace &amp; Risk</div>
-          <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", display: "grid", gap: 8 }}>
-            <div><span className="mono" style={{ color: "var(--text-muted)" }}>Pace Ratio:</span> <strong>{insights.population_ratio ?? 1.18}x</strong></div>
-            <div><span className="mono" style={{ color: "var(--text-muted)" }}>Peak Window:</span> <strong>{insights.peak_window}</strong></div>
-            <div><span className="mono" style={{ color: "var(--text-muted)" }}>Cold-Start w:</span> <strong>{insights.cold_start_w ?? 0}</strong></div>
-          </div>
-        </div>
-
-        <div className="card">
-          <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>Weekly Insights</div>
-          <div className="stat-row">
-            <span>Task Completion Rate</span>
-            <strong className="mono">{insights.completion_rate != null ? `${Math.round(insights.completion_rate * 100)}%` : "—"}</strong>
-          </div>
-          <div className="stat-row" style={{ marginTop: 6 }}>
-            <span>Duration MAE (Sim)</span>
-            <strong className="mono">{evalData ? `${evalData.duration_mae_min}m` : "—"}</strong>
-          </div>
-          <div className="stat-row" style={{ marginTop: 6 }}>
-            <span>Rescheduling Recovery</span>
-            <strong className="mono" style={{ color: "#a5b4fc" }}>{evalData ? `${(evalData.rescheduling_recovery_rate * 100).toFixed(1)}%` : "—"}</strong>
-          </div>
-        </div>
-
-        {evalData && (
           <div className="card">
-            <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>Baseline Comparison</div>
-            {["Adaptive Agent (Full)", "Priority-Based", "EDF", "Rule-Based (+15m)"].map((name) => {
-              const m = evalData.summary[name];
-              if (!m) return null;
-              return (
-                <div key={name} style={{ marginBottom: 8 }}>
-                  <div className="stat-row" style={{ fontSize: "0.76rem", marginBottom: 4 }}>
-                    <span>{name}</span>
-                    <span className="mono">{(m.mean_completion_rate * 100).toFixed(1)}%</span>
-                  </div>
-                  <div className="stat-bar">
-                    <div className="stat-bar-fill" style={{ width: `${m.mean_completion_rate * 100}%`, background: name.includes("Adaptive") ? "var(--accent-default)" : "#52525b" }} />
-                  </div>
-                </div>
-              );
-            })}
+            <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>Personal Pace &amp; Risk</div>
+            <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", display: "grid", gap: 8 }}>
+              <div><span className="mono" style={{ color: "var(--text-muted)" }}>Pace Ratio:</span> <strong>{insights.population_ratio ?? 1.18}x</strong></div>
+              <div><span className="mono" style={{ color: "var(--text-muted)" }}>Peak Window:</span> <strong>{insights.peak_window}</strong></div>
+              <div><span className="mono" style={{ color: "var(--text-muted)" }}>Cold-Start w:</span> <strong>{insights.cold_start_w ?? 0}</strong></div>
+            </div>
           </div>
-        )}
-      </aside>
+
+          <div className="card">
+            <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>Weekly Insights</div>
+            <div className="stat-row">
+              <span>Task Completion Rate</span>
+              <strong className="mono">{insights.completion_rate != null ? `${Math.round(insights.completion_rate * 100)}%` : "—"}</strong>
+            </div>
+            <div className="stat-row" style={{ marginTop: 6 }}>
+              <span>Duration MAE (Sim)</span>
+              <strong className="mono">{evalData ? `${evalData.duration_mae_min}m` : "—"}</strong>
+            </div>
+            <div className="stat-row" style={{ marginTop: 6 }}>
+              <span>Rescheduling Recovery</span>
+              <strong className="mono" style={{ color: "#a5b4fc" }}>{evalData ? `${(evalData.rescheduling_recovery_rate * 100).toFixed(1)}%` : "—"}</strong>
+            </div>
+          </div>
+
+          {evalData && (
+            <div className="card">
+              <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>Baseline Comparison</div>
+              {["Adaptive Agent (Full)", "Priority-Based", "EDF", "Rule-Based (+15m)"].map((name) => {
+                const m = evalData.summary[name];
+                if (!m) return null;
+                return (
+                  <div key={name} style={{ marginBottom: 8 }}>
+                    <div className="stat-row" style={{ fontSize: "0.76rem", marginBottom: 4 }}>
+                      <span>{name}</span>
+                      <span className="mono">{(m.mean_completion_rate * 100).toFixed(1)}%</span>
+                    </div>
+                    <div className="stat-bar">
+                      <div className="stat-bar-fill" style={{ width: `${m.mean_completion_rate * 100}%`, background: name.includes("Adaptive") ? "var(--accent-default)" : "#52525b" }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </aside>
+      )}
 
       {clockTarget && (
         <ClockPicker
