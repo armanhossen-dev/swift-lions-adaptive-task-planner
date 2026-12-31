@@ -191,6 +191,17 @@ export default function App() {
   }, [lightMode]);
 
   useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        setShowLeft((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
     refresh();
   }, [startTime, endTime]);
 
@@ -327,8 +338,8 @@ export default function App() {
                 type="button"
                 className="sidebar-toggle-icon"
                 onClick={() => setShowLeft(false)}
-                title="Collapse sidebar"
-                aria-label="Collapse sidebar"
+                title="Toggle sidebar (⇧⌘S)"
+                aria-label="Toggle sidebar"
               >
                 <i className="bx bx-dock-left" />
               </button>
@@ -353,6 +364,27 @@ export default function App() {
           <button type="button" title="About" className={`nav-item ${activeTab === "about" ? "active" : ""}`} onClick={() => setActiveTab("about")}>
             <i className="bx bx-info-circle" />{showLeft && <span>About</span>}
           </button>
+
+          {showLeft && (
+            <div style={{ marginTop: 18 }}>
+              <div className="sidebar-label">RECENTS</div>
+              {tasks.length === 0 ? (
+                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", padding: "4px 12px" }}>No recent tasks</div>
+              ) : (
+                tasks.slice(0, 5).map((t) => (
+                  <button
+                    key={t.task_id}
+                    type="button"
+                    className="nav-item"
+                    style={{ fontSize: "0.82rem", padding: "7px 12px" }}
+                    onClick={() => setActiveTab("plan")}
+                  >
+                    <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{t.title}</span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
         </div>
 
         <div style={{ width: "100%" }}>
