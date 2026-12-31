@@ -434,6 +434,10 @@ export default function App() {
   const doneCount = tasks.filter((t) => t.status === "done").length;
   const remainingCount = tasks.length - doneCount;
   const coldPct = Math.round((insights.cold_start_w ?? 0) * 100);
+  const installedExtraModels = (ollamaStatus.installed_models || [])
+    .filter((id) => !TOP_MODELS.some((m) => m.id === id || id.startsWith(m.id.split(":")[0])))
+    .map((id) => ({ id, label: id, tag: "Installed", desc: "Detected in your local Ollama" }));
+  const allModels = [...installedExtraModels, ...TOP_MODELS];
   const nowDate = new Date();
   const todayStr = nowDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const upperDateTime = `${todayStr} · ${fmtTime(nowMinutes())}`.toUpperCase();
@@ -976,7 +980,7 @@ export default function App() {
                   <div className="setting-desc" style={{ marginBottom: 10 }}>
                     Install the 1st pick first: <code>ollama pull nemotron-mini</code> (or lowest RAM: <code>ollama pull qwen2.5:3b</code>). The app auto-connects to Ollama and selects the lowest-RAM installed model. As you log tasks, <code>w = n/(n+k)</code> grows your personal agentic planner automatically.
                   </div>
-                  {TOP_MODELS.map((m) => {
+                  {allModels.map((m) => {
                     const installed = isModelInstalled(m.id);
                     const pull = pullState[m.id];
                     return (
@@ -1162,7 +1166,7 @@ export default function App() {
           <form ref={composerRef} className="composer-wrap" onSubmit={handleChatSubmit}>
             {showModelMenu && (
               <div className="model-menu" role="menu">
-                {TOP_MODELS.map((m) => {
+                {allModels.map((m) => {
                   const installed = isModelInstalled(m.id);
                   return (
                     <div
@@ -1274,7 +1278,7 @@ export default function App() {
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <button type="button" className="model-trigger" onClick={() => setShowModelMenu((v) => !v)}>
-                    <span>{(TOP_MODELS.find((m) => m.id === ollamaModel) || TOP_MODELS[0]).label}</span>
+                    <span>{(allModels.find((m) => m.id === ollamaModel) || allModels[0]).label}</span>
                     <span style={{ color: "var(--text-muted)" }}>{effortMode}</span>
                     <i className="bx bx-chevron-down" />
                   </button>
