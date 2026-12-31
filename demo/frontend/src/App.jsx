@@ -140,6 +140,7 @@ export default function App() {
   const [lightMode, setLightMode] = useState(false);
   const [showLeft, setShowLeft] = useState(true);
   const [showRight, setShowRight] = useState(true);
+  const [rightMinimized, setRightMinimized] = useState(false);
   const [tasks, setTasks] = useState([]);
   const [insights, setInsights] = useState({ cold_start_w: 0, completion_rate: null, peak_window: "9:00 AM - 12:00 PM" });
   const [evalData, setEvalData] = useState(null);
@@ -1108,80 +1109,85 @@ export default function App() {
         )}
       </div>
 
-      {/* Right Panel: Behavioral Monitoring & Intelligence (hidden in Settings) */}
+      {/* Right Panel: Simple, Colorful Behavioral Summary + Upcoming Stack (minimizable to bottom) */}
       {showRight && activeTab !== "settings" && (
-        <aside className="right-panel">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div>
-              <div className="mono" style={{ fontSize: "0.68rem", color: "var(--text-muted)", letterSpacing: "0.08em" }}>
-                BEHAVIORAL MONITOR
+        rightMinimized ? (
+          <button
+            type="button"
+            className="right-minimized"
+            onClick={() => setRightMinimized(false)}
+            title="Expand Pace & Upcoming Stack"
+          >
+            <i className="bx bx-pulse" style={{ color: "#10b981", fontSize: "1.05rem" }} />
+            <span>Up Next: {remainingCount}</span>
+            <span className="mono" style={{ color: "var(--text-muted)" }}>· {coldPct}% learned</span>
+            <i className="bx bx-chevron-up" />
+          </button>
+        ) : (
+          <aside className="right-panel">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div>
+                <div className="mono" style={{ fontSize: "0.68rem", color: "#10b981", letterSpacing: "0.08em" }}>
+                  LIVE ASSISTANT
+                </div>
+                <h2 style={{ fontSize: "1.08rem", fontWeight: 700, marginTop: 2 }}>Pace &amp; Up Next</h2>
               </div>
-              <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginTop: 2 }}>Pace &amp; Insights</h2>
+              <button
+                type="button"
+                className="sidebar-toggle-icon"
+                onClick={() => setRightMinimized(true)}
+                title="Minimize to bottom"
+                aria-label="Minimize panel"
+              >
+                <i className="bx bx-chevron-down" />
+              </button>
             </div>
-            <span className="pill-tag" style={{ color: "var(--success)" }}>
-              <i className="bx bx-pulse" style={{ marginRight: 4 }} />Adaptive
-            </span>
-          </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            <div className="intel-metric">
-              <div className="intel-head"><span>PACE</span><i className="bx bx-tachometer" /></div>
-              <div className="intel-val mono">{insights.population_ratio ?? 1.18}x</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <div className="intel-metric amber">
+                <div className="intel-head"><span>YOUR SPEED</span><i className="bx bx-tachometer" style={{ color: "#f59e0b" }} /></div>
+                <div className="intel-val mono">{insights.population_ratio ?? 1.18}x</div>
+              </div>
+              <div className="intel-metric emerald">
+                <div className="intel-head"><span>LEARNED</span><i className="bx bx-brain" style={{ color: "#10b981" }} /></div>
+                <div className="intel-val mono">{coldPct}%</div>
+              </div>
             </div>
-            <div className="intel-metric">
-              <div className="intel-head"><span>COLD-START</span><i className="bx bx-brain" /></div>
-              <div className="intel-val mono">w = {insights.cold_start_w ?? 0}</div>
-            </div>
-          </div>
 
-          <div className="intel-metric">
-            <div className="intel-head"><span>PEAK FOCUS WINDOW</span><i className="bx bx-bolt-circle" /></div>
-            <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>{peakWindowLabel}</div>
-            <div className="stat-bar" style={{ marginTop: 4 }}>
-              <div className="stat-bar-fill" style={{ width: `${Math.max(8, coldPct)}%` }} />
+            <div className="intel-metric teal">
+              <div className="intel-head"><span>BEST FOCUS HOURS</span><i className="bx bx-sun" style={{ color: "#14b8a6" }} /></div>
+              <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>{peakWindowLabel}</div>
+              <div style={{ fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+                {doneCount} of {tasks.length} tasks finished today
+              </div>
             </div>
-            <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-              Personal weight {coldPct}% · Population {100 - coldPct}%
-            </div>
-          </div>
 
-          <div className="card">
-            <div className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 10 }}>PERFORMANCE</div>
-            <div className="stat-row">
-              <span>Completion Rate</span>
-              <strong className="mono">{insights.completion_rate != null ? `${Math.round(insights.completion_rate * 100)}%` : "—"}</strong>
-            </div>
-            <div className="stat-row" style={{ marginTop: 8 }}>
-              <span>Duration MAE (Sim)</span>
-              <strong className="mono">{evalData ? `${evalData.duration_mae_min}m` : "—"}</strong>
-            </div>
-            <div className="stat-row" style={{ marginTop: 8 }}>
-              <span>Recovery Rate</span>
-              <strong className="mono" style={{ color: "var(--accent-default)" }}>{evalData ? `${(evalData.rescheduling_recovery_rate * 100).toFixed(1)}%` : "—"}</strong>
-            </div>
-          </div>
-
-          {evalData && (
             <div className="card">
-              <div className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 10 }}>BASELINES (SIM)</div>
-              {["Adaptive Agent (Full)", "Priority-Based", "EDF", "Rule-Based (+15m)"].map((name) => {
-                const m = evalData.summary[name];
-                if (!m) return null;
-                return (
-                  <div key={name} style={{ marginBottom: 8 }}>
-                    <div className="stat-row" style={{ fontSize: "0.75rem", marginBottom: 4 }}>
-                      <span>{name.replace(" (Full)", "")}</span>
-                      <span className="mono">{(m.mean_completion_rate * 100).toFixed(1)}%</span>
-                    </div>
-                    <div className="stat-bar">
-                      <div className="stat-bar-fill" style={{ width: `${m.mean_completion_rate * 100}%`, background: name.includes("Adaptive") ? "var(--accent-default)" : "#52525b" }} />
-                    </div>
-                  </div>
-                );
-              })}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                <span className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>UPCOMING STACK</span>
+                <span className="pill-tag" style={{ color: "#10b981" }}>{remainingCount} left</span>
+              </div>
+              {remainingCount === 0 ? (
+                <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>No upcoming tasks in queue.</p>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {tasks
+                    .filter((t) => t.status !== "done")
+                    .map((t) => (
+                      <div key={t.task_id} className={`stack-item p${t.priority || 2}`}>
+                        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: 500 }}>
+                          {t.title}
+                        </span>
+                        <span className="mono" style={{ fontSize: "0.72rem", color: "var(--text-secondary)", flexShrink: 0 }}>
+                          {fmtTime(t.start_min)}
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              )}
             </div>
-          )}
-        </aside>
+          </aside>
+        )
       )}
 
       {clockTarget && (
