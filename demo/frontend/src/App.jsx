@@ -590,19 +590,30 @@ export default function App() {
                     const diffLabel = diff < 0 ? `${Math.abs(diff)}m early` : diff > 0 ? `${diff}m late` : "on time";
                     const diffColor = diff <= 0 ? "var(--success)" : "var(--danger)";
                     return (
-                      <button
-                        key={t.task_id}
-                        type="button"
-                        className="nav-item"
-                        style={{ fontSize: "0.8rem", padding: "7px 10px", justifyContent: "space-between", gap: 6 }}
-                        onClick={() => setActiveTab("history")}
-                        title={`${t.title} · Took ${t.actual_min ?? t.estimated_min}m (${diffLabel})`}
-                      >
-                        <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{t.title}</span>
-                        <span className="mono" style={{ fontSize: "0.68rem", color: diffColor, flexShrink: 0 }}>
-                          {t.actual_min ?? t.estimated_min}m · {diffLabel}
-                        </span>
-                      </button>
+                      <div key={t.task_id} style={{ display: "flex", alignItems: "center", gap: 2 }}>
+                        <button
+                          type="button"
+                          className="nav-item"
+                          style={{ fontSize: "0.8rem", padding: "7px 8px", justifyContent: "space-between", gap: 6, flex: 1, minWidth: 0, marginBottom: 2 }}
+                          onClick={() => setActiveTab("history")}
+                          title={`${t.title} · Took ${t.actual_min ?? t.estimated_min}m (${diffLabel})`}
+                        >
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{t.title}</span>
+                          <span className="mono" style={{ fontSize: "0.66rem", color: diffColor, flexShrink: 0 }}>
+                            {t.actual_min ?? t.estimated_min}m · {diffLabel}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          className="sidebar-toggle-icon"
+                          style={{ padding: "4px 6px", fontSize: "0.85rem", color: "var(--danger)", flexShrink: 0 }}
+                          onClick={() => handleRemove(t.task_id)}
+                          title={tr("btn_remove")}
+                          aria-label={`Remove ${t.title}`}
+                        >
+                          <i className="bx bx-x" />
+                        </button>
+                      </div>
                     );
                   })
               )}
