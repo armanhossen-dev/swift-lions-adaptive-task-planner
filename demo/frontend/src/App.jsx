@@ -964,29 +964,61 @@ export default function App() {
 
           {activeTab === "about" && (
             <>
-              <h1 style={{ fontSize: "1.6rem", fontWeight: 700, marginBottom: 14 }}>About AdaptiveTask.ai</h1>
+              <h1 style={{ fontSize: "1.6rem", fontWeight: 700, marginBottom: 4 }}>About AdaptiveTask.ai</h1>
+              <p style={{ color: "var(--text-secondary)", fontSize: "0.86rem", marginBottom: 16 }}>
+                DIU CSE · Final Year Research Project · Team Swift Lions · PRJ-fall-2026-12485 · Title Defense (Published)
+              </p>
               <div className="settings-grid landscape">
                 <div className="card">
-                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>PROJECT</div>
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>PROJECT &amp; TEAM</div>
                   <strong>A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling</strong>
-                  <p style={{ color: "var(--text-secondary)", fontSize: "0.86rem", marginTop: 8 }}>
-                    Team Swift Lions · Project ID: PRJ-fall-2026-12485 · Daffodil International University (Dept. of CSE)
+                  <p style={{ color: "var(--text-secondary)", fontSize: "0.84rem", marginTop: 8 }}>
+                    Perceive → Learn → Plan → Adapt loop modeling personal work patterns, handling cold-start via population priors, and dynamically rescheduling around distractions.
                   </p>
-                  <p style={{ color: "var(--text-muted)", fontSize: "0.82rem", marginTop: 6 }}>
-                    Student: Md. Arman Hossen Ripon (241-15-883) · Supervisors: Ms. Shayla Sharmin &amp; Mr. Md Assaduzzaman
-                  </p>
-                </div>
-                <div className="card">
-                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>ARCHITECTURE</div>
-                  <p style={{ color: "var(--text-secondary)", fontSize: "0.86rem" }}>
-                    Python, FastAPI, SQLite, React, scikit-learn (P50/P80 Quantile Regression), Google OR-Tools (CP-SAT), Ollama (NL parsing &amp; explanations), Pandas, Matplotlib.
+                  <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", marginTop: 8 }}>
+                    Student: Md. Arman Hossen Ripon (241-15-883) · Supervisors: Ms. Shayla Sharmin &amp; Mr. Md Assaduzzaman · Daffodil International University (Dept. of CSE)
                   </p>
                 </div>
+
                 <div className="card">
-                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>LINKS</div>
-                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 6 }}>
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>RESEARCH HYPOTHESES</div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: "0.84rem" }}>
+                    <div>
+                      <strong>H1 — History-Aware Scheduling:</strong>{" "}
+                      <span style={{ color: "var(--text-secondary)" }}>
+                        Achieves a higher task completion rate than static scheduling (EDF, priority-based, and fixed-duration baselines).
+                      </span>
+                    </div>
+                    <div>
+                      <strong>H2 — Distraction-Aware Rescheduling:</strong>{" "}
+                      <span style={{ color: "var(--text-secondary)" }}>
+                        Recovers from interruptions with less schedule deviation and better deadline retention than rule-based rescheduling.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>DEFENSE NOTES &amp; NOVELTY</div>
+                  <ul style={{ margin: 0, paddingLeft: 18, color: "var(--text-secondary)", fontSize: "0.84rem", display: "flex", flexDirection: "column", gap: 6 }}>
+                    <li><strong>vs. Commercial Tools:</strong> Unlike Motion, Reclaim.ai, or Google Calendar, explicitly models per-user delay &amp; interruption history.</li>
+                    <li><strong>Cold-Start Blend:</strong> Starts with population priors and shifts to personal history via <code className="mono">w = n / (n + k)</code>.</li>
+                    <li><strong>Non-Invasive Ethics:</strong> Consent-based logging with zero screen monitoring or invasive tracking.</li>
+                  </ul>
+                </div>
+
+                <div className="card">
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>OFFICIAL STACK &amp; FIELDS</div>
+                  <p style={{ color: "var(--text-secondary)", fontSize: "0.82rem", marginBottom: 8 }}>
+                    <strong>Technologies:</strong> Python, FastAPI, SQLite, React, scikit-learn, Google OR-Tools, Ollama, Pandas, Matplotlib, PyTorch, NumPy, Jupyter Notebook
+                  </p>
+                  <p style={{ color: "var(--text-muted)", fontSize: "0.8rem", marginBottom: 10 }}>
+                    <strong>Fields:</strong> AI, Machine Learning, Agentic AI, Adaptive Task Planning, Personalized Scheduling, HCI, Behavioral Modeling, Constraint-Based Optimization
+                  </p>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <a className="btn" href="https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner" target="_blank" rel="noreferrer">GitHub Repo</a>
-                    <a className="btn" href="https://www.armanhossen.is-a.dev/adaptive-task-planner" target="_blank" rel="noreferrer">Portfolio</a>
+                    <a className="btn" href="https://www.armanhossen.is-a.dev/adaptive-task-planner" target="_blank" rel="noreferrer">Portfolio Case Study</a>
+                    <a className="btn" href="https://swift-lions-adaptive-task-planner.vercel.app/" target="_blank" rel="noreferrer">Live Site</a>
                   </div>
                 </div>
               </div>
