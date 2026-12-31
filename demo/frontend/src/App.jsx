@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { I18N } from "./i18n";
 
 const API_URL = `http://${window.location.hostname || "127.0.0.1"}:8000`;
 
@@ -183,6 +184,8 @@ function ClockPicker({ label, value, onConfirm, onClose }) {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("plan");
+  const [lang, setLang] = useState("en");
+  const tr = (k) => I18N[lang]?.[k] ?? I18N.en[k] ?? k;
   const [lightMode, setLightMode] = useState(false);
   const [showLeft, setShowLeft] = useState(true);
   const [showRight, setShowRight] = useState(true);
@@ -551,30 +554,30 @@ export default function App() {
             )}
           </div>
 
-          <button type="button" title="Today's Plan" className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>
-            <i className="bx bx-calendar-check" />{showLeft && <span>Today&apos;s Plan</span>}
+          <button type="button" title={tr("nav_plan")} className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>
+            <i className="bx bx-calendar-check" />{showLeft && <span>{tr("nav_plan")}</span>}
           </button>
-          <button type="button" title="Calendar" className={`nav-item ${activeTab === "calendar" ? "active" : ""}`} onClick={() => setActiveTab("calendar")}>
-            <i className="bx bx-calendar" />{showLeft && <span>Calendar</span>}
+          <button type="button" title={tr("nav_calendar")} className={`nav-item ${activeTab === "calendar" ? "active" : ""}`} onClick={() => setActiveTab("calendar")}>
+            <i className="bx bx-calendar" />{showLeft && <span>{tr("nav_calendar")}</span>}
           </button>
-          <button type="button" title="Task History" className={`nav-item ${activeTab === "history" ? "active" : ""}`} onClick={() => setActiveTab("history")}>
-            <i className="bx bx-history" />{showLeft && <span>Task History</span>}
+          <button type="button" title={tr("nav_history")} className={`nav-item ${activeTab === "history" ? "active" : ""}`} onClick={() => setActiveTab("history")}>
+            <i className="bx bx-history" />{showLeft && <span>{tr("nav_history")}</span>}
           </button>
-          <button type="button" title="Behavioral Insights" className={`nav-item ${activeTab === "insights" ? "active" : ""}`} onClick={() => setActiveTab("insights")}>
-            <i className="bx bx-line-chart" />{showLeft && <span>Behavioral Insights</span>}
+          <button type="button" title={tr("nav_insights")} className={`nav-item ${activeTab === "insights" ? "active" : ""}`} onClick={() => setActiveTab("insights")}>
+            <i className="bx bx-line-chart" />{showLeft && <span>{tr("nav_insights")}</span>}
           </button>
-          <button type="button" title="Evaluation & Baselines" className={`nav-item ${activeTab === "evaluation" ? "active" : ""}`} onClick={() => setActiveTab("evaluation")}>
-            <i className="bx bx-bar-chart-alt-2" />{showLeft && <span>Evaluation &amp; Baselines</span>}
+          <button type="button" title={tr("nav_evaluation")} className={`nav-item ${activeTab === "evaluation" ? "active" : ""}`} onClick={() => setActiveTab("evaluation")}>
+            <i className="bx bx-bar-chart-alt-2" />{showLeft && <span>{tr("nav_evaluation")}</span>}
           </button>
-          <button type="button" title="About" className={`nav-item ${activeTab === "about" ? "active" : ""}`} onClick={() => setActiveTab("about")}>
-            <i className="bx bx-info-circle" />{showLeft && <span>About</span>}
+          <button type="button" title={tr("nav_about")} className={`nav-item ${activeTab === "about" ? "active" : ""}`} onClick={() => setActiveTab("about")}>
+            <i className="bx bx-info-circle" />{showLeft && <span>{tr("nav_about")}</span>}
           </button>
 
           {showLeft && (
             <div style={{ marginTop: 18 }}>
-              <div className="sidebar-label">RECENTS (DONE)</div>
+              <div className="sidebar-label">{tr("recents_done")}</div>
               {doneCount === 0 ? (
-                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", padding: "4px 12px" }}>No completed tasks yet</div>
+                <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", padding: "4px 12px" }}>{tr("no_done_yet")}</div>
               ) : (
                 tasks
                   .filter((t) => t.status === "done")
@@ -609,33 +612,42 @@ export default function App() {
             href="https://swift-lions-adaptive-task-planner.vercel.app/"
             target="_blank"
             rel="noreferrer"
-            title="Project Website"
+            title={tr("project_website")}
             className="nav-item"
           >
             <i className="bx bx-globe" />
-            {showLeft && <span>Project Website</span>}
+            {showLeft && <span>{tr("project_website")}</span>}
           </a>
           <a
             href="https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner"
             target="_blank"
             rel="noreferrer"
-            title="GitHub Repository"
+            title={tr("github_repo")}
             className="nav-item"
           >
             <i className="bx bxl-github" />
-            {showLeft && <span>GitHub Repo</span>}
+            {showLeft && <span>{tr("github_repo")}</span>}
           </a>
-          <button type="button" title="Settings" className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
-            <i className="bx bx-cog" />{showLeft && <span>Settings</span>}
+          <button type="button" title={tr("settings")} className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
+            <i className="bx bx-cog" />{showLeft && <span>{tr("settings")}</span>}
+          </button>
+          <button
+            type="button"
+            className="nav-item"
+            onClick={() => setLang((v) => (v === "en" ? "bn" : "en"))}
+            title={lang === "en" ? "বাংলায় পরিবর্তন করুন" : "Switch to English"}
+          >
+            <i className="bx bx-font" />
+            {showLeft && <span>{tr("lang_switch")}</span>}
           </button>
           <button
             type="button"
             className="nav-item"
             onClick={() => setLightMode((v) => !v)}
-            title="Toggle light or dark theme"
+            title={lightMode ? tr("dark_mode") : tr("light_mode")}
           >
             <i className={`bx ${lightMode ? "bx-moon" : "bx-sun"}`} />
-            {showLeft && <span>{lightMode ? "Dark Mode" : "Light Mode"}</span>}
+            {showLeft && <span>{lightMode ? tr("dark_mode") : tr("light_mode")}</span>}
           </button>
         </div>
       </aside>
@@ -648,10 +660,10 @@ export default function App() {
             <>
               <div className="main-header">
                 <div>
-                  <h1 style={{ fontSize: "1.65rem", fontWeight: 700, letterSpacing: "-0.02em" }}>Daily Schedule</h1>
+                  <h1 style={{ fontSize: "1.65rem", fontWeight: 700, letterSpacing: "-0.02em" }}>{tr("daily_schedule")}</h1>
                   <p style={{ color: "#a5b4fc", fontSize: "0.82rem", marginTop: 4, display: "flex", alignItems: "center", gap: 6 }}>
                     <i className="bx bx-sparkles" />
-                    <span>AI ready — describe a task below.</span>
+                    <span>{tr("ai_ready")}</span>
                   </p>
                 </div>
                 <button type="button" className="date-pill" style={{ cursor: "pointer" }} onClick={() => setActiveTab("calendar")}>
@@ -680,15 +692,15 @@ export default function App() {
                     {upperDateTime}
                   </div>
                   <div style={{ fontSize: "1.6rem", fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text-primary)" }}>
-                    {emptyPrompt}
+                    {lang === "bn" ? tr("empty_1") : emptyPrompt}
                   </div>
                 </div>
               ) : (
                 <>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                    <span style={{ fontWeight: 600, fontSize: "0.9rem" }}>Timeline</span>
+                    <span style={{ fontWeight: 600, fontSize: "0.9rem" }}>{tr("timeline")}</span>
                     <span className="mono" style={{ fontSize: "0.78rem", color: "var(--success)" }}>
-                      {doneCount}/{tasks.length} done
+                      {doneCount}/{tasks.length} {tr("done_word")}
                     </span>
                   </div>
 
@@ -742,9 +754,9 @@ export default function App() {
                                     {t.status === "done" && <i className="bx bx-check" style={{ color: "var(--success)" }} />}
                                     {t.title}
                                   </span>
-                                  <span className="pill-tag">{PRIORITY_LABELS[t.priority] || "Medium"}</span>
+                                  <span className="pill-tag">{tr(`priority_${t.priority || 2}`)}</span>
                                   <span className="pill-tag" style={{ color: t.status === "done" ? "var(--success)" : "#a5b4fc" }}>
-                                    {STATUS_LABELS[t.status] || "Scheduled"}
+                                    {tr(`status_${t.status || "queued"}`)}
                                   </span>
                                   {t.status !== "done" && (() => {
                                     const cd = getTaskCountdown(t.start_min, t.end_min, nowSec);
@@ -763,7 +775,7 @@ export default function App() {
                               <div className="actions">
                                 {t.status !== "done" && (
                                   <>
-                                    <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "done")}>Done</button>
+                                    <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "done")}>{tr("btn_done")}</button>
                                     <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "delay")}>+{delayIncrement}m</button>
                                     <select
                                       className="task-input"
@@ -773,20 +785,20 @@ export default function App() {
                                       onChange={(e) => setInterruptReason(e.target.value)}
                                       style={{ width: 158, flex: "none", padding: "3px 6px", fontSize: "0.75rem" }}
                                     >
-                                      <option value="social">Phone / Social</option>
-                                      <option value="fatigue">Tired / Break</option>
-                                      <option value="errand">Family / Errand</option>
-                                      <option value="overrun">Took Longer</option>
-                                      <option value="meeting">Call / Meeting</option>
-                                      <option value="tech">Tech / Wi-Fi Issue</option>
-                                      <option value="environment">Noise / Distraction</option>
-                                      <option value="other">Other Reason</option>
+                                      <option value="social">{tr("int_social")}</option>
+                                      <option value="fatigue">{tr("int_fatigue")}</option>
+                                      <option value="errand">{tr("int_errand")}</option>
+                                      <option value="overrun">{tr("int_overrun")}</option>
+                                      <option value="meeting">{tr("int_meeting")}</option>
+                                      <option value="tech">{tr("int_tech")}</option>
+                                      <option value="environment">{tr("int_environment")}</option>
+                                      <option value="other">{tr("int_other")}</option>
                                     </select>
-                                    <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "interrupted")}>Interrupted</button>
+                                    <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "interrupted")}>{tr("btn_interrupted")}</button>
                                   </>
                                 )}
-                                <button className="btn" type="button" onClick={() => startEdit(t)}>Edit</button>
-                                <button className="btn" type="button" style={{ color: "var(--danger)" }} onClick={() => handleRemove(t.task_id)}>Remove</button>
+                                <button className="btn" type="button" onClick={() => startEdit(t)}>{tr("btn_edit")}</button>
+                                <button className="btn" type="button" style={{ color: "var(--danger)" }} onClick={() => handleRemove(t.task_id)}>{tr("btn_remove")}</button>
                               </div>
                             </>
                           )}
@@ -815,8 +827,8 @@ export default function App() {
               <>
                 <div className="main-header">
                   <div>
-                    <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>Calendar</h1>
-                    <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>Monthly overview &amp; daily time slots.</p>
+                    <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>{tr("calendar_title")}</h1>
+                    <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>{tr("calendar_sub")}</p>
                   </div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                     <button type="button" className="btn" onClick={() => setCalMonth(new Date(year, month - 1, 1))}>
@@ -920,8 +932,8 @@ export default function App() {
 
           {activeTab === "history" && (
             <>
-              <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>Task History</h1>
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginBottom: 14 }}>Logged tasks, completion status, and interruptions.</p>
+              <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>{tr("history_title")}</h1>
+              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginBottom: 14 }}>{tr("history_sub")}</p>
               <div className="actions" style={{ marginBottom: 16 }}>
                 {["all", "done", "pending"].map((f) => (
                   <button key={f} type="button" className={`btn ${historyFilter === f ? "btn-primary" : ""}`} onClick={() => setHistoryFilter(f)}>
@@ -949,8 +961,8 @@ export default function App() {
 
           {activeTab === "insights" && (
             <>
-              <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>Behavioral Insights</h1>
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginBottom: 16 }}>Personal pace, cold-start blend, and peak window.</p>
+              <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>{tr("insights_title")}</h1>
+              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginBottom: 16 }}>{tr("insights_sub")}</p>
               <div style={{ display: "grid", gap: 14 }}>
                 <div className="card">
                   <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>Cold-Start Blend Formula</div>
@@ -970,9 +982,9 @@ export default function App() {
 
           {activeTab === "evaluation" && (
             <>
-              <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>Evaluation &amp; Baselines</h1>
+              <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>{tr("eval_title")}</h1>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginBottom: 16 }}>
-                Multi-seed benchmark results from <code>demo/experiments/results.json</code>.
+                {tr("eval_sub")}
               </p>
               {!evalData ? (
                 <div className="card" style={{ color: "var(--text-muted)" }}>No evaluation results found.</div>
@@ -996,9 +1008,9 @@ export default function App() {
 
           {activeTab === "settings" && (
             <>
-              <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>Settings &amp; Customization</h1>
+              <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>{tr("settings_title")}</h1>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginBottom: 16 }}>
-                Configure scheduling windows, ML cold-start parameters, Ollama LLM, appearance, and data controls.
+                {tr("settings_sub")}
               </p>
 
               <div className="settings-grid landscape">
@@ -1200,7 +1212,7 @@ export default function App() {
 
           {activeTab === "about" && (
             <>
-              <h1 style={{ fontSize: "1.6rem", fontWeight: 700, marginBottom: 4 }}>About AdaptiveTask.ai</h1>
+              <h1 style={{ fontSize: "1.6rem", fontWeight: 700, marginBottom: 4 }}>{tr("about_title")}</h1>
               <p style={{ color: "var(--text-secondary)", fontSize: "0.86rem", marginBottom: 16 }}>
                 DIU CSE · Final Year Research Project · Team Swift Lions · PRJ-fall-2026-12485 · Title Defense (Published)
               </p>
@@ -1428,7 +1440,7 @@ export default function App() {
                     handleChatSubmit(e);
                   }
                 }}
-                placeholder="Describe a task... (Enter to add, Shift+Enter for new line)"
+                placeholder={tr("composer_placeholder")}
               />
               <div className="composer-toolbar">
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -1454,8 +1466,8 @@ export default function App() {
                     <i className={`bx ${showOptions ? "bx-minus" : "bx-plus"}`} />
                   </button>
                   <div className="seg-pill">
-                    <button type="button" className={`seg-btn ${composerMode === "plan" ? "active" : ""}`} onClick={() => setComposerMode("plan")}>Plan</button>
-                    <button type="button" className={`seg-btn ${composerMode === "replan" ? "active" : ""}`} onClick={() => setComposerMode("replan")}>Auto-Reschedule</button>
+                    <button type="button" className={`seg-btn ${composerMode === "plan" ? "active" : ""}`} onClick={() => setComposerMode("plan")}>{tr("mode_plan")}</button>
+                    <button type="button" className={`seg-btn ${composerMode === "replan" ? "active" : ""}`} onClick={() => setComposerMode("replan")}>{tr("mode_replan")}</button>
                   </div>
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
@@ -1485,8 +1497,8 @@ export default function App() {
             title="Expand Pace & Upcoming Stack"
           >
             <i className="bx bx-pulse" style={{ color: "#10b981", fontSize: "1.05rem" }} />
-            <span>Up Next: {remainingCount}</span>
-            <span className="mono" style={{ color: "var(--text-muted)" }}>· {coldPct}% learned</span>
+            <span>{tr("up_next")}: {remainingCount}</span>
+            <span className="mono" style={{ color: "var(--text-muted)" }}>· {coldPct}% {tr("learned").toLowerCase()}</span>
             <i className="bx bx-chevron-up" />
           </button>
         ) : (
@@ -1494,9 +1506,9 @@ export default function App() {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
                 <div className="mono" style={{ fontSize: "0.68rem", color: "#10b981", letterSpacing: "0.08em" }}>
-                  LIVE ASSISTANT
+                  {tr("live_assistant")}
                 </div>
-                <h2 style={{ fontSize: "1.08rem", fontWeight: 700, marginTop: 2 }}>Pace &amp; Up Next</h2>
+                <h2 style={{ fontSize: "1.08rem", fontWeight: 700, marginTop: 2 }}>{tr("pace_up_next")}</h2>
               </div>
               <button
                 type="button"
@@ -1511,19 +1523,19 @@ export default function App() {
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div className="intel-metric amber">
-                <div className="intel-head"><span>YOUR SPEED</span><i className="bx bx-tachometer" style={{ color: "#f59e0b" }} /></div>
+                <div className="intel-head"><span>{tr("your_speed")}</span><i className="bx bx-tachometer" style={{ color: "#f59e0b" }} /></div>
                 <div className="intel-val mono">{insights.personal_pace ?? insights.population_ratio ?? 1.18}x</div>
               </div>
               <div className="intel-metric emerald">
-                <div className="intel-head"><span>LEARNED</span><i className="bx bx-brain" style={{ color: "#10b981" }} /></div>
+                <div className="intel-head"><span>{tr("learned")}</span><i className="bx bx-brain" style={{ color: "#10b981" }} /></div>
                 <div className="intel-val mono">{coldPct}%</div>
               </div>
             </div>
 
             <div className="intel-metric teal">
-              <div className="intel-head"><span>TOTAL RESULTS</span><i className="bx bx-bar-chart-alt-2" style={{ color: "#14b8a6" }} /></div>
+              <div className="intel-head"><span>{tr("total_results")}</span><i className="bx bx-bar-chart-alt-2" style={{ color: "#14b8a6" }} /></div>
               <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>
-                {doneCount} of {tasks.length} done · {insights.completion_rate != null ? `${Math.round(insights.completion_rate * 100)}% on-time` : "No results yet"}
+                {doneCount} of {tasks.length} {tr("done_word")} · {insights.completion_rate != null ? `${Math.round(insights.completion_rate * 100)}%` : "—"}
               </div>
               <div className="mono" style={{ fontSize: "0.73rem", color: "var(--text-secondary)" }}>
                 Early: {insights.early_count ?? 0} · Late: {insights.late_count ?? 0} · Avg: {insights.avg_actual_min != null ? `${insights.avg_actual_min}m` : "—"}
@@ -1532,11 +1544,11 @@ export default function App() {
 
             <div className="card">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                <span className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>UPCOMING STACK</span>
-                <span className="pill-tag" style={{ color: "#10b981" }}>{remainingCount} left</span>
+                <span className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{tr("upcoming_stack")}</span>
+                <span className="pill-tag" style={{ color: "#10b981" }}>{remainingCount} {tr("left_word")}</span>
               </div>
               {remainingCount === 0 ? (
-                <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>No upcoming tasks in queue.</p>
+                <p style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>{tr("no_upcoming")}</p>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                   {tasks
