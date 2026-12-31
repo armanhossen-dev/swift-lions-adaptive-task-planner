@@ -17,7 +17,7 @@ from models.predictors import BehaviorModel
 from scheduler.cp_sat_planner import AdaptivePlanner
 from scheduler.rescheduler import reschedule_remaining
 from llm.ollama_client import parse_natural_task, explain_reschedule
-from backend.db import init_db, list_tasks, upsert_task, log_event
+from backend.db import init_db, list_tasks, upsert_task, delete_task, log_event
 
 app = FastAPI(title="AdaptiveTask.ai API", version="0.1.0")
 app.add_middleware(
@@ -119,6 +119,14 @@ def update_task(task_id: str, payload: TaskUpdate):
     upsert_task(target)
     log_event("edit", f"Updated '{target['title']}'")
     return {"task": target}
+
+
+@app.delete("/tasks/{task_id}")
+def remove_task(task_id: str):
+    if not delete_task(task_id):
+        raise HTTPException(status_code=404, detail="Task not found")
+    log_event("delete", f"Removed task {task_id}")
+    return {"deleted": task_id}
 
 
 @app.post("/tasks/parse")

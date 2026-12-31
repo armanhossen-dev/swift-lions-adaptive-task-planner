@@ -88,3 +88,7 @@ def test_fastapi_endpoints(tmp_path, monkeypatch):
     ins = client.get("/insights")
     assert ins.status_code == 200
     assert ins.json()["completed_tasks"] == 1
+
+    del_r = client.delete(f"/tasks/{task_id}")
+    assert del_r.status_code == 200
+    assert del_r.json()["deleted"] == task_id

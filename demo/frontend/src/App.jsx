@@ -162,6 +162,15 @@ export default function App() {
     await refresh();
   }
 
+  async function handleRemove(taskId) {
+    await fetch(`${API_URL}/tasks/${taskId}`, { method: "DELETE" });
+    if (editingId === taskId) {
+      setEditingId(null);
+      setEditDraft(null);
+    }
+    await refresh();
+  }
+
   const doneCount = tasks.filter((t) => t.status === "done").length;
   const remainingCount = tasks.length - doneCount;
   const coldPct = Math.round((insights.cold_start_w ?? 0) * 100);
@@ -283,18 +292,19 @@ export default function App() {
                               </span>
                             </div>
                             <div className="mono" style={{ fontSize: "0.77rem", color: "var(--text-secondary)", marginTop: 4 }}>
-                              {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · Est {t.estimated_min}m → ML P80 {t.p80_min ?? t.planned_min}m · {t.category}
+                              {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · {t.estimated_min}m (P80 {Math.round(t.p80_min ?? t.planned_min)}m) · {t.category}
                             </div>
                           </div>
                           <div className="actions">
-                            <button className="btn" type="button" onClick={() => startEdit(t)}>Edit</button>
                             {t.status !== "done" && (
                               <>
                                 <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "done")}>Done</button>
-                                <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "delay")}>+20m Delay</button>
+                                <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "delay")}>+20m</button>
                                 <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "interrupted")}>Interrupted</button>
                               </>
                             )}
+                            <button className="btn" type="button" onClick={() => startEdit(t)}>Edit</button>
+                            <button className="btn" type="button" style={{ color: "var(--danger)" }} onClick={() => handleRemove(t.task_id)}>Remove</button>
                           </div>
                         </>
                       )}

@@ -115,6 +115,13 @@ def upsert_task(task: Dict[str, Any], db_path: str | Path | None = None) -> None
         conn.commit()
 
 
+def delete_task(task_id: str, db_path: str | Path | None = None) -> bool:
+    with get_connection(db_path) as conn:
+        cur = conn.execute("DELETE FROM tasks WHERE task_id = ?", (task_id,))
+        conn.commit()
+        return cur.rowcount > 0
+
+
 def log_event(event_type: str, message: str, db_path: str | Path | None = None) -> None:
     with get_connection(db_path) as conn:
         conn.execute("INSERT INTO events (event_type, message) VALUES (?, ?)", (event_type, message))
