@@ -65,6 +65,27 @@ def get_ollama_status(timeout_sec: float = 1.5) -> Dict[str, Any]:
     }
 
 
+def pull_ollama_model(model: str) -> Dict[str, Any]:
+    """Trigger local Ollama to pull a model, or return manual command if offline."""
+    payload = json.dumps({"name": model, "stream": False}).encode("utf-8")
+    req = urllib.request.Request(
+        "http://localhost:11434/api/pull",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=2.0) as resp:
+            return {"started": True, "model": model, "status": resp.status}
+    except Exception:
+        return {
+            "started": False,
+            "model": model,
+            "command": f"ollama pull {model}",
+            "message": f"Ollama is not running. Start Ollama and run: ollama pull {model}",
+        }
+
+
 def _call_ollama(prompt: str, model: str = "nemotron-mini", timeout_sec: float = 3.0) -> str | None:
     payload = json.dumps({"model": model, "prompt": prompt, "stream": False}).encode("utf-8")
     req = urllib.request.Request(

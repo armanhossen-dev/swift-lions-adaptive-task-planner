@@ -336,6 +336,32 @@ export default function App() {
     URL.revokeObjectURL(url);
   }
 
+  function isModelInstalled(modelId) {
+    const base = modelId.split(":")[0];
+    return (ollamaStatus.installed_models || []).some(
+      (inst) => inst === modelId || inst.startsWith(base)
+    );
+  }
+
+  async function handleDownloadModel(modelId) {
+    try {
+      const res = await fetch(`${API_URL}/models/pull`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: modelId }),
+      });
+      const data = await res.json();
+      if (data.started) {
+        setBanner(`Downloading ${modelId} via Ollama...`);
+      } else {
+        if (navigator.clipboard) navigator.clipboard.writeText(`ollama pull ${modelId}`).catch(() => {});
+        setBanner(data.message || `Run: ollama pull ${modelId}`);
+      }
+    } catch {
+      setBanner(`Run in terminal: ollama pull ${modelId}`);
+    }
+  }
+
   const doneCount = tasks.filter((t) => t.status === "done").length;
   const remainingCount = tasks.length - doneCount;
   const coldPct = Math.round((insights.cold_start_w ?? 0) * 100);
@@ -828,24 +854,40 @@ export default function App() {
                   <div className="setting-desc" style={{ marginBottom: 10 }}>
                     Install the 1st pick first: <code>ollama pull nemotron-mini</code> (or lowest RAM: <code>ollama pull qwen2.5:3b</code>). The app auto-connects to Ollama and selects the lowest-RAM installed model. As you log tasks, <code>w = n/(n+k)</code> grows your personal agentic planner automatically.
                   </div>
-                  {TOP_MODELS.map((m) => (
-                    <div key={m.id} className="setting-row">
-                      <div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <strong>{m.label}</strong>
-                          <span className="pill-tag">{m.tag}</span>
+                  {TOP_MODELS.map((m) => {
+                    const installed = isModelInstalled(m.id);
+                    return (
+                      <div key={m.id} className="setting-row">
+                        <div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                            <strong>{m.label}</strong>
+                            <span className="pill-tag">{m.tag}</span>
+                            <span className="pill-tag" style={{ color: installed ? "var(--success)" : "var(--warning)" }}>
+                              {installed ? "Downloaded" : "Not downloaded"}
+                            </span>
+                          </div>
+                          <div className="setting-desc">{m.desc} · <code>ollama pull {m.id}</code></div>
                         </div>
-                        <div className="setting-desc">{m.desc} · <code>ollama pull {m.id}</code></div>
+                        {installed ? (
+                          <button
+                            type="button"
+                            className={`btn ${ollamaModel === m.id ? "btn-primary" : ""}`}
+                            onClick={() => setOllamaModel(m.id)}
+                          >
+                            {ollamaModel === m.id ? "Active" : "Use"}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn"
+                            onClick={() => handleDownloadModel(m.id)}
+                          >
+                            Download
+                          </button>
+                        )}
                       </div>
-                      <button
-                        type="button"
-                        className={`btn ${ollamaModel === m.id ? "btn-primary" : ""}`}
-                        onClick={() => setOllamaModel(m.id)}
-                      >
-                        {ollamaModel === m.id ? "Active" : "Use"}
-                      </button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="card">
@@ -935,25 +977,47 @@ export default function App() {
           <form className="composer-wrap" onSubmit={handleChatSubmit}>
             {showModelMenu && (
               <div className="model-menu" role="menu">
-                {TOP_MODELS.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className="model-opt"
-                    onClick={() => {
-                      setOllamaModel(m.id);
-                      setShowModelMenu(false);
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: "0.86rem" }}>
-                        {m.label} <span className="pill-tag" style={{ marginLeft: 4 }}>{m.tag}</span>
+                {TOP_MODELS.map((m) => {
+                  const installed = isModelInstalled(m.id);
+                  return (
+                    <div
+                      key={m.id}
+                      className="model-opt"
+                      style={{ cursor: installed ? "pointer" : "default" }}
+                      onClick={() => {
+                        if (installed) {
+                          setOllamaModel(m.id);
+                          setShowModelMenu(false);
+                        }
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 600, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                          <span>{m.label}</span>
+                          <span className="pill-tag" style={{ color: installed ? "var(--success)" : "var(--warning)" }}>
+                            {installed ? "Installed" : "Download"}
+                          </span>
+                        </div>
+                        <div className="model-opt-sub">{m.desc}</div>
                       </div>
-                      <div className="model-opt-sub">{m.desc}</div>
+                      {installed ? (
+                        ollamaModel === m.id && <i className="bx bx-check" style={{ color: "#60a5fa", fontSize: "1.1rem" }} />
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn"
+                          style={{ padding: "3px 8px", fontSize: "0.72rem" }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDownloadModel(m.id);
+                          }}
+                        >
+                          Download
+                        </button>
+                      )}
                     </div>
-                    {ollamaModel === m.id && <i className="bx bx-check" style={{ color: "#60a5fa", fontSize: "1.1rem" }} />}
-                  </button>
-                ))}
+                  );
+                })}
                 <div style={{ borderTop: "1px solid var(--border-default)", marginTop: 6, paddingTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center", paddingInline: 8 }}>
                   <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>Effort</span>
                   <div className="seg-pill">
