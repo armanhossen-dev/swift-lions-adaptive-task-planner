@@ -54,16 +54,17 @@ This folder contains the working research prototype, multi-seed evaluation suite
 
 ## Quick Start
 
+### One-Command Launch (Backend + Frontend)
 ```bash
-# 1. Run automated tests
+./demo/run.sh
+```
+Open **`http://localhost:5173`** (API docs at `http://localhost:8000/docs`). Press `Ctrl+C` to stop both.
+
+### Tests & Experiments
+```bash
+# Run automated tests
 demo/.venv/bin/pytest demo/tests -v
 
-# 2. Re-run evaluation & regenerate charts
+# Re-run evaluation & regenerate charts
 demo/.venv/bin/python demo/experiments/run_evaluation.py
-
-# 3. Start FastAPI backend (http://localhost:8000)
-demo/.venv/bin/uvicorn backend.main:app --app-dir demo --reload
-
-# 4. Start React frontend (http://localhost:5173)
-cd demo/frontend && npm run dev
 ```
