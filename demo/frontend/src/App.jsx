@@ -16,6 +16,34 @@ function nowMinutes() {
   return d.getHours() * 60 + d.getMinutes();
 }
 
+function nowSeconds() {
+  const d = new Date();
+  return d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds();
+}
+
+function fmtHMS(totalSec) {
+  const s = Math.max(0, Math.floor(totalSec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (h > 0) return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+  return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+}
+
+function getTaskCountdown(startMin, endMin, curSec) {
+  if (endMin == null) return null;
+  const startSec = (startMin ?? 0) * 60;
+  const endSec = endMin * 60;
+  if (curSec < startSec) {
+    return { label: `Starts in ${fmtHMS(startSec - curSec)}`, color: "#a5b4fc" };
+  }
+  if (curSec <= endSec) {
+    const left = endSec - curSec;
+    return { label: `${fmtHMS(left)} left`, color: left <= 300 ? "var(--warning)" : "var(--success)" };
+  }
+  return { label: `Overdue ${fmtHMS(curSec - endSec)}`, color: "var(--danger)" };
+}
+
 function parseTimeToMin(hhmm) {
   const [h, m] = (hhmm || "23:59").split(":").map(Number);
   return (h || 0) * 60 + (m || 0);
@@ -162,6 +190,7 @@ export default function App() {
   const [tasks, setTasks] = useState([]);
   const [insights, setInsights] = useState({ cold_start_w: 0, completion_rate: null, peak_window: "9:00 AM - 12:00 PM" });
   const [evalData, setEvalData] = useState(null);
+  const [nowSec, setNowSec] = useState(nowSeconds);
   const [historyFilter, setHistoryFilter] = useState("all");
   const [interruptReason, setInterruptReason] = useState("social");
   const [replanSummary, setReplanSummary] = useState(null);
@@ -241,6 +270,11 @@ export default function App() {
   useEffect(() => {
     document.body.classList.toggle("theme-light", lightMode);
   }, [lightMode]);
+
+  useEffect(() => {
+    const id = setInterval(() => setNowSec(nowSeconds()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -691,6 +725,15 @@ export default function App() {
                                   <span className="pill-tag" style={{ color: t.status === "done" ? "var(--success)" : "#a5b4fc" }}>
                                     {STATUS_LABELS[t.status] || "Scheduled"}
                                   </span>
+                                  {t.status !== "done" && (() => {
+                                    const cd = getTaskCountdown(t.start_min, t.end_min, nowSec);
+                                    return cd ? (
+                                      <span className="pill-tag mono" style={{ color: cd.color, borderColor: cd.color }}>
+                                        <i className="bx bx-timer" style={{ marginRight: 3 }} />
+                                        {cd.label}
+                                      </span>
+                                    ) : null;
+                                  })()}
                                 </div>
                                 <div className="mono" style={{ fontSize: "0.77rem", color: "var(--text-secondary)", marginTop: 4 }}>
                                   {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · {t.estimated_min}m (P80 {Math.round(t.p80_min ?? t.planned_min)}m) · {t.category}
