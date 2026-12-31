@@ -37,9 +37,26 @@ Most productivity and scheduling tools plan around fixed deadlines, priorities, 
   - **Duration error & stats:** `MAE / RMSE` and paired statistical tests (`Wilcoxon` / `t-test`)
 
 ## Project Documentation
-- [PMS Submission Record](project-details/PMS_form_inputs.md)
-- [Project Details Summary](project-details/summary.md)
+- [PMS Submission Record](FYDP%20(Title%20Defense)/PMS_form_inputs.md)
+- [Project Details Summary](FYDP%20(Title%20Defense)/summary.md)
 - [Website Info](webinfo.md)
+- [Demo Prototype & Evaluation (`demo/`)](demo/README.md)
+- [গবেষণার তুলনা ও ইউনিকনেস (Bangla)](RESEARCH_COMPARISON_BN.md)
+
+## Related Research & Our Uniqueness
+
+AdaptiveTask.ai sits at the intersection of four closely related areas—and bridges the exact gap where each falls short on its own:
+
+1. **Learning-Augmented / Predictive-Reactive Scheduling (Operations Research):** Uses ML duration estimates with MIP/CP-SAT in factories and hospitals, but does not model an individual's *planning fallacy*, personal peak hours, or student study workflows.
+2. **Commercial Smart Calendars (`Motion`, `Reclaim.ai`, `Skedpal`):** Auto-schedule around deadlines and calendar gaps, but treat user duration estimates as accurate and offer limited transparent modeling of per-user delay and interruption patterns.
+3. **Interruption & Fragmented Work Studies (HCI — Mark et al., Iqbal & Horvitz):** Quantify disruption cost and resumption lag, but do not feed those patterns into an automated constraint-based rescheduler.
+4. **LLM-Only Planners:** Prompting an LLM to build schedules directly leads to time overlaps and missed hard deadlines (*schedule hallucinations*).
+
+### What Makes AdaptiveTask.ai Unique
+- **Hybrid `ML + CP-SAT + Local LLM` Separation of Concerns:** `scikit-learn` predicts `P50/P80` duration bounds and interruption risk, `Google OR-Tools CP-SAT` guarantees conflict-free math-valid schedules, and `Ollama` handles *only* natural-language parsing and plain-language explanations.
+- **Day-One Cold-Start Transition:** Blends population priors with personal history (`estimate = w × personal + (1 − w) × population`, `w = n / (n + k)`), avoiding intrusive onboarding.
+- **Remaining-Only Distraction Recovery:** Freezes completed tasks on interruption and re-solves only remaining work, with transparent explanations so users keep control.
+- **Verified Prototype Gains (`demo/`):** Achieved **93.92%** task completion vs. **69.44%** (`EDF`), **62.50%** (`Priority`), and **52.08%** (`Rule-Based`), with **86.18%** post-interruption recovery (`p < 0.01`). See [RESEARCH_COMPARISON_BN.md](RESEARCH_COMPARISON_BN.md) for the full Bangla explanation.
 
 ## Target Prototype UI Concept
 ![Initial UI Concept](Resources_Docs/initial-ui-concept.png)
