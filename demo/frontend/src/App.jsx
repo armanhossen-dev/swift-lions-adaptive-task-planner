@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 const API_URL = `http://${window.location.hostname || "127.0.0.1"}:8000`;
 
@@ -166,6 +166,7 @@ export default function App() {
   const [effortMode, setEffortMode] = useState("Balanced");
   const [composerMode, setComposerMode] = useState("plan");
   const [showModelMenu, setShowModelMenu] = useState(false);
+  const composerRef = useRef(null);
   const [emptyPrompt] = useState(() => EMPTY_PROMPTS[Math.floor(Math.random() * EMPTY_PROMPTS.length)]);
 
   const [editingId, setEditingId] = useState(null);
@@ -226,6 +227,17 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  useEffect(() => {
+    if (!showModelMenu) return;
+    const onOutside = (e) => {
+      if (composerRef.current && !composerRef.current.contains(e.target)) {
+        setShowModelMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, [showModelMenu]);
 
   useEffect(() => {
     refresh();
@@ -974,7 +986,7 @@ export default function App() {
 
         {/* Bottom Bar: Centered AI Composer */}
         <div className="bottom-bar" style={{ justifyContent: "center" }}>
-          <form className="composer-wrap" onSubmit={handleChatSubmit}>
+          <form ref={composerRef} className="composer-wrap" onSubmit={handleChatSubmit}>
             {showModelMenu && (
               <div className="model-menu" role="menu">
                 {TOP_MODELS.map((m) => {
