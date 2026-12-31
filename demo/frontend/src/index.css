@@ -633,6 +633,22 @@ body.theme-light .nav-item.active i {
   margin: 0 auto;
 }
 
+.main.wide {
+  max-width: 1080px;
+}
+
+.settings-grid.landscape {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 820px) {
+  .settings-grid.landscape {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 .main-header {
   display: flex;
   justify-content: space-between;

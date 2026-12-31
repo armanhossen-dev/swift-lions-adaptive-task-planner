@@ -472,7 +472,7 @@ export default function App() {
 
       {/* Center Workspace + Bottom AI Chat */}
       <div className="main-wrap">
-        <main className="main">
+        <main className={`main ${activeTab === "settings" ? "wide" : ""}`}>
           <div key={activeTab} className="tab-pane">
           {activeTab === "plan" && (
             <>
@@ -793,7 +793,7 @@ export default function App() {
                 Configure scheduling windows, ML cold-start parameters, Ollama LLM, appearance, and data controls.
               </p>
 
-              <div className="settings-grid">
+              <div className="settings-grid landscape">
                 <div className="card">
                   <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 8 }}>APPEARANCE</div>
                   <div className="setting-row">
@@ -954,7 +954,7 @@ export default function App() {
           {activeTab === "about" && (
             <>
               <h1 style={{ fontSize: "1.6rem", fontWeight: 700, marginBottom: 14 }}>About AdaptiveTask.ai</h1>
-              <div className="settings-grid">
+              <div className="settings-grid landscape">
                 <div className="card">
                   <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>PROJECT</div>
                   <strong>A History-Aware Adaptive Task Planning Agent for Personalized Scheduling and Distraction-Aware Rescheduling</strong>
@@ -1106,8 +1106,8 @@ export default function App() {
         </div>
       </div>
 
-      {/* Right Panel: Behavioral Monitoring & Intelligence */}
-      {showRight && (
+      {/* Right Panel: Behavioral Monitoring & Intelligence (hidden in Settings) */}
+      {showRight && activeTab !== "settings" && (
         <aside className="right-panel">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
