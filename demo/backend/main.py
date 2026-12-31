@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from datetime import datetime
+import json
+from pathlib import Path
 import uuid
 from typing import Optional
 import pandas as pd
@@ -247,3 +249,11 @@ def get_insights():
         "population_ratio": round(_model.population_ratio, 2),
         "peak_window": "9:00 AM - 12:00 PM",
     }
+
+
+@app.get("/evaluation")
+def get_evaluation():
+    results_path = Path(__file__).resolve().parent.parent / "experiments" / "results.json"
+    if not results_path.exists():
+        return {"available": False}
+    return {"available": True, **json.loads(results_path.read_text())}

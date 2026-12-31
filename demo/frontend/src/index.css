@@ -63,11 +63,21 @@ body {
 }
 
 .nav-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
   padding: 9px 12px;
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
   color: var(--text-secondary);
   margin-bottom: 4px;
+}
+
+.nav-item:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
 }
 
 .nav-item.active {
