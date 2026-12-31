@@ -27,6 +27,7 @@ def init_db(db_path: str | Path | None = None) -> None:
                 category TEXT NOT NULL,
                 priority INTEGER NOT NULL,
                 estimated_min INTEGER NOT NULL,
+                earliest_start_min INTEGER,
                 deadline_min INTEGER NOT NULL,
                 start_min INTEGER,
                 end_min INTEGER,
@@ -40,6 +41,9 @@ def init_db(db_path: str | Path | None = None) -> None:
             )
             """
         )
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(tasks)").fetchall()]
+        if "earliest_start_min" not in cols:
+            conn.execute("ALTER TABLE tasks ADD COLUMN earliest_start_min INTEGER")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS events (
@@ -64,11 +68,11 @@ def upsert_task(task: Dict[str, Any], db_path: str | Path | None = None) -> None
         conn.execute(
             """
             INSERT INTO tasks (
-                task_id, title, category, priority, estimated_min, deadline_min,
+                task_id, title, category, priority, estimated_min, earliest_start_min, deadline_min,
                 start_min, end_min, planned_min, p50_min, p80_min, status,
                 actual_min, interruption_count, interruption_minutes
             ) VALUES (
-                :task_id, :title, :category, :priority, :estimated_min, :deadline_min,
+                :task_id, :title, :category, :priority, :estimated_min, :earliest_start_min, :deadline_min,
                 :start_min, :end_min, :planned_min, :p50_min, :p80_min, :status,
                 :actual_min, :interruption_count, :interruption_minutes
             )
@@ -77,6 +81,7 @@ def upsert_task(task: Dict[str, Any], db_path: str | Path | None = None) -> None
                 category=excluded.category,
                 priority=excluded.priority,
                 estimated_min=excluded.estimated_min,
+                earliest_start_min=excluded.earliest_start_min,
                 deadline_min=excluded.deadline_min,
                 start_min=excluded.start_min,
                 end_min=excluded.end_min,
@@ -94,6 +99,7 @@ def upsert_task(task: Dict[str, Any], db_path: str | Path | None = None) -> None
                 "category": task.get("category", "coding"),
                 "priority": int(task.get("priority", 2)),
                 "estimated_min": int(task["estimated_min"]),
+                "earliest_start_min": task.get("earliest_start_min"),
                 "deadline_min": int(task["deadline_min"]),
                 "start_min": task.get("start_min"),
                 "end_min": task.get("end_min"),

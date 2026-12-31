@@ -41,9 +41,12 @@ class AdaptivePlanner:
             planned_dur = int(round(pred["p80_min"] if use_p80_buffer else pred["p50_min"]))
             planned_dur = max(10, min(planned_dur, day_end_min - day_start_min))
 
+            task_start_lb = max(day_start_min, int(task.get("earliest_start_min") or day_start_min))
+            task_start_lb = min(task_start_lb, day_end_min - planned_dur)
+
             is_present = cp.NewBoolVar(f"present_{idx}")
-            start = cp.NewIntVar(day_start_min, day_end_min - planned_dur, f"start_{idx}")
-            end = cp.NewIntVar(day_start_min + planned_dur, day_end_min, f"end_{idx}")
+            start = cp.NewIntVar(task_start_lb, day_end_min - planned_dur, f"start_{idx}")
+            end = cp.NewIntVar(task_start_lb + planned_dur, day_end_min, f"end_{idx}")
             interval = cp.NewOptionalIntervalVar(start, planned_dur, end, is_present, f"iv_{idx}")
 
             intervals.append(interval)

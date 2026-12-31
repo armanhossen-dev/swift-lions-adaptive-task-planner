@@ -41,11 +41,16 @@ class TaskCreate(BaseModel):
     category: str = "coding"
     priority: int = Field(default=2, ge=1, le=3)
     estimated_min: int = Field(default=45, ge=10, le=360)
+    earliest_start_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
     deadline_min: int = Field(default=23 * 60 + 59, ge=8 * 60, le=23 * 60 + 59)
 
 
 class NaturalTaskInput(BaseModel):
     text: str = Field(..., min_length=1)
+    category: Optional[str] = None
+    priority: Optional[int] = Field(default=None, ge=1, le=3)
+    estimated_min: Optional[int] = Field(default=None, ge=10, le=360)
+    start_time_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
     end_time_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
 
 
@@ -82,6 +87,7 @@ def create_task(payload: TaskCreate):
         "category": payload.category,
         "priority": payload.priority,
         "estimated_min": payload.estimated_min,
+        "earliest_start_min": payload.earliest_start_min,
         "deadline_min": payload.deadline_min,
         "status": "queued",
     }
@@ -96,9 +102,10 @@ def parse_task_endpoint(payload: NaturalTaskInput):
     task = {
         "task_id": f"t_{uuid.uuid4().hex[:8]}",
         "title": parsed.title,
-        "category": parsed.category,
-        "priority": parsed.priority,
-        "estimated_min": parsed.estimated_min,
+        "category": payload.category or parsed.category,
+        "priority": payload.priority or parsed.priority,
+        "estimated_min": payload.estimated_min or parsed.estimated_min,
+        "earliest_start_min": payload.start_time_min,
         "deadline_min": deadline_min,
         "status": "queued",
     }

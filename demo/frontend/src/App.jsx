@@ -21,16 +21,27 @@ function parseTimeToMin(hhmm) {
   return (h || 0) * 60 + (m || 0);
 }
 
+function nowHHMM() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+const PRIORITY_LABELS = { 1: "High (1)", 2: "Medium (2)", 3: "Low (3)" };
+
 export default function App() {
   const [tasks, setTasks] = useState([]);
   const [insights, setInsights] = useState({ cold_start_w: 0, completion_rate: null, peak_window: "9:00 AM - 12:00 PM" });
   const [nlText, setNlText] = useState("");
+  const [startTime, setStartTime] = useState(nowHHMM);
   const [endTime, setEndTime] = useState("23:59");
+  const [estimatedMin, setEstimatedMin] = useState(45);
+  const [priority, setPriority] = useState(1);
+  const [category, setCategory] = useState("coding");
   const [banner, setBanner] = useState("");
 
   async function refresh() {
     try {
-      const startMin = nowMinutes();
+      const startMin = Math.max(nowMinutes(), parseTimeToMin(startTime));
       const endMin = parseTimeToMin(endTime);
       const [schedRes, insRes] = await Promise.all([
         fetch(`${API_URL}/schedule?day_start_min=${startMin}&day_end_min=${endMin}`),
@@ -50,7 +61,7 @@ export default function App() {
 
   useEffect(() => {
     refresh();
-  }, [endTime]);
+  }, [startTime, endTime]);
 
   async function handleAdd(e) {
     e.preventDefault();
@@ -58,7 +69,14 @@ export default function App() {
     await fetch(`${API_URL}/tasks/parse`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: nlText, end_time_min: parseTimeToMin(endTime) }),
+      body: JSON.stringify({
+        text: nlText,
+        category,
+        priority: Number(priority),
+        estimated_min: Number(estimatedMin),
+        start_time_min: parseTimeToMin(startTime),
+        end_time_min: parseTimeToMin(endTime),
+      }),
     });
     setNlText("");
     await refresh();
@@ -106,25 +124,48 @@ export default function App() {
           Personalized via ML duration bounds &amp; Google OR-Tools CP-SAT.
         </p>
 
-        <form className="task-form" onSubmit={handleAdd}>
-          <input
-            className="task-input"
-            value={nlText}
-            onChange={(e) => setNlText(e.target.value)}
-            placeholder="Add a task naturally... e.g., Finish OS assignment 60m by 6pm"
-          />
-          <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-            End
+        <form onSubmit={handleAdd} style={{ margin: "16px 0 20px", display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", gap: 10 }}>
             <input
-              type="time"
               className="task-input"
-              style={{ width: 120, flex: "none" }}
-              value={endTime}
-              onChange={(e) => setEndTime(e.target.value)}
-              aria-label="Available until end time"
+              value={nlText}
+              onChange={(e) => setNlText(e.target.value)}
+              placeholder="Add a task... e.g., Study OS video"
             />
-          </label>
-          <button className="btn btn-primary" type="submit">Schedule with AI</button>
+            <button className="btn btn-primary" type="submit">Schedule with AI</button>
+          </div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+            <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+              From
+              <input type="time" className="task-input" style={{ width: 112, flex: "none", padding: "6px 8px" }} value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+            </label>
+            <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+              To
+              <input type="time" className="task-input" style={{ width: 112, flex: "none", padding: "6px 8px" }} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+            </label>
+            <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+              Est(m)
+              <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 72, flex: "none", padding: "6px 8px" }} value={estimatedMin} onChange={(e) => setEstimatedMin(e.target.value)} />
+            </label>
+            <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+              Importance
+              <select className="task-input" style={{ width: 118, flex: "none", padding: "6px 8px" }} value={priority} onChange={(e) => setPriority(e.target.value)}>
+                <option value={1}>High (1)</option>
+                <option value={2}>Medium (2)</option>
+                <option value={3}>Low (3)</option>
+              </select>
+            </label>
+            <label className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.75rem", color: "var(--text-secondary)" }}>
+              Type
+              <select className="task-input" style={{ width: 105, flex: "none", padding: "6px 8px" }} value={category} onChange={(e) => setCategory(e.target.value)}>
+                <option value="coding">coding</option>
+                <option value="reading">reading</option>
+                <option value="writing">writing</option>
+                <option value="lab">lab</option>
+                <option value="admin">admin</option>
+              </select>
+            </label>
+          </div>
         </form>
 
         {banner && <div className="alert">{banner}</div>}
@@ -140,7 +181,7 @@ export default function App() {
               <div>
                 <div style={{ fontWeight: 600 }}>{t.title}</div>
                 <div className="mono" style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-                  {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · Est {t.estimated_min}m → P80 {t.p80_min ?? t.planned_min}m
+                  {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · Est {t.estimated_min}m → P80 {t.p80_min ?? t.planned_min}m · {PRIORITY_LABELS[t.priority] || "Medium"} · {t.category}
                 </div>
               </div>
               {t.status !== "done" && (
