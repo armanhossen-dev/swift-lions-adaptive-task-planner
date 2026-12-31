@@ -410,8 +410,12 @@ export default function App() {
                         <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
                           <input className="task-input" value={editDraft.title} onChange={(e) => setEditDraft({ ...editDraft, title: e.target.value })} />
                           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                            <input type="time" className="task-input" style={{ width: 108, flex: "none", padding: "5px 8px" }} value={editDraft.fromTime} onChange={(e) => setEditDraft({ ...editDraft, fromTime: e.target.value })} />
-                            <input type="time" className="task-input" style={{ width: 108, flex: "none", padding: "5px 8px" }} value={editDraft.toTime} onChange={(e) => setEditDraft({ ...editDraft, toTime: e.target.value })} />
+                            <button type="button" className="btn" style={{ padding: "5px 9px" }} onClick={() => setClockTarget({ label: "From", value: editDraft.fromTime, onChange: (v) => setEditDraft({ ...editDraft, fromTime: v }) })}>
+                              <i className="bx bx-time-five" style={{ marginRight: 4 }} />{fmtTime(parseTimeToMin(editDraft.fromTime))}
+                            </button>
+                            <button type="button" className="btn" style={{ padding: "5px 9px" }} onClick={() => setClockTarget({ label: "To", value: editDraft.toTime, onChange: (v) => setEditDraft({ ...editDraft, toTime: v }) })}>
+                              <i className="bx bx-time-five" style={{ marginRight: 4 }} />{fmtTime(parseTimeToMin(editDraft.toTime))}
+                            </button>
                             <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 68, flex: "none", padding: "5px 8px" }} value={editDraft.estimatedMin} onChange={(e) => setEditDraft({ ...editDraft, estimatedMin: e.target.value })} />
                             <select className="task-input" style={{ width: 108, flex: "none", padding: "5px 8px" }} value={editDraft.priority} onChange={(e) => setEditDraft({ ...editDraft, priority: e.target.value })}>
                               <option value={1}>High (1)</option>
@@ -661,8 +665,12 @@ export default function App() {
                       <div className="setting-desc">Default daily bounds used by OR-Tools CP-SAT</div>
                     </div>
                     <div style={{ display: "flex", gap: 6 }}>
-                      <input type="time" className="task-input" style={{ width: 102, flex: "none", padding: "4px 6px" }} value={startTime} onChange={(e) => setStartTime(e.target.value)} />
-                      <input type="time" className="task-input" style={{ width: 102, flex: "none", padding: "4px 6px" }} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+                      <button type="button" className="btn" onClick={() => setClockTarget({ label: "Day Start", value: startTime, onChange: setStartTime })}>
+                        <i className="bx bx-time-five" style={{ marginRight: 5 }} />{fmtTime(parseTimeToMin(startTime))}
+                      </button>
+                      <button type="button" className="btn" onClick={() => setClockTarget({ label: "Day End", value: endTime, onChange: setEndTime })}>
+                        <i className="bx bx-time-five" style={{ marginRight: 5 }} />{fmtTime(parseTimeToMin(endTime))}
+                      </button>
                     </div>
                   </div>
                   <div className="setting-row">
