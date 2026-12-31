@@ -339,7 +339,9 @@ export default function App() {
   const doneCount = tasks.filter((t) => t.status === "done").length;
   const remainingCount = tasks.length - doneCount;
   const coldPct = Math.round((insights.cold_start_w ?? 0) * 100);
-  const todayStr = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const nowDate = new Date();
+  const todayStr = nowDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const upperDateTime = `${todayStr} · ${fmtTime(nowMinutes())}`.toUpperCase();
 
   const shellClass = `shell${showLeft ? "" : " no-left"}${showRight ? "" : " no-right"}`;
 
@@ -452,8 +454,13 @@ export default function App() {
               {banner && <div className="alert">{banner}</div>}
 
               {tasks.length === 0 ? (
-                <div style={{ textAlign: "center", padding: "64px 16px 24px", color: "var(--text-muted)", fontSize: "1.1rem", fontWeight: 500 }}>
-                  {emptyPrompt}
+                <div style={{ minHeight: "48vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center", gap: 10 }}>
+                  <div className="mono" style={{ fontSize: "0.78rem", letterSpacing: "0.1em", color: "var(--text-muted)" }}>
+                    {upperDateTime}
+                  </div>
+                  <div style={{ fontSize: "1.6rem", fontWeight: 600, letterSpacing: "-0.02em", color: "var(--text-primary)" }}>
+                    {emptyPrompt}
+                  </div>
                 </div>
               ) : (
                 <>
