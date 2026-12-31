@@ -87,7 +87,7 @@ class BehaviorModel:
             pers_p50 = estimated_min * cat_ratio
             pers_p80 = pers_p50 * 1.18
 
-        p50 = max(10.0, w * pers_p50 + (1.0 - w) * pop_p50)
+        p50 = max(1.0, w * pers_p50 + (1.0 - w) * pop_p50)
         p80 = max(p50, w * pers_p80 + (1.0 - w) * pop_p80)
         return {
             "p50_min": round(p50, 1),

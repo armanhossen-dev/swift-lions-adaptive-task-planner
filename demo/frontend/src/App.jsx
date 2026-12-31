@@ -325,13 +325,15 @@ export default function App() {
         text: textToSubmit,
         model: ollamaModel,
         start_time_min: liveStartMin,
-        end_time_min: liveEndMin,
         ...(showOptions
           ? {
               category,
               priority: Number(priority),
               estimated_min: durMin,
+              end_time_min: liveEndMin,
             }
+          : customEndTime
+          ? { end_time_min: liveEndMin }
           : {}),
       };
 

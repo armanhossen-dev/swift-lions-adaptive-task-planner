@@ -39,9 +39,12 @@ class AdaptivePlanner:
                 hour_of_day=max(8, day_start_min // 60),
             )
             planned_dur = int(round(pred["p80_min"] if use_p80_buffer else pred["p50_min"]))
-            planned_dur = max(10, min(planned_dur, day_end_min - day_start_min))
+            planned_dur = max(1, min(planned_dur, day_end_min - day_start_min))
 
             task_start_lb = max(day_start_min, int(task.get("earliest_start_min") or day_start_min))
+            deadline = int(task["deadline_min"])
+            if deadline > task_start_lb and est <= (deadline - task_start_lb) < planned_dur:
+                planned_dur = max(1, deadline - task_start_lb)
             task_start_lb = min(task_start_lb, day_end_min - planned_dur)
 
             is_present = cp.NewBoolVar(f"present_{idx}")
@@ -52,7 +55,6 @@ class AdaptivePlanner:
             intervals.append(interval)
 
             # Deadline lateness penalty (soft constraint so urgent tasks still schedule if tight)
-            deadline = int(task["deadline_min"])
             lateness = cp.NewIntVar(0, day_end_min, f"late_{idx}")
             cp.Add(lateness >= end - deadline).OnlyEnforceIf(is_present)
             cp.Add(lateness == 0).OnlyEnforceIf(is_present.Not())
