@@ -360,16 +360,12 @@ export default function App() {
         <main className="main">
           {activeTab === "plan" && (
             <>
-              <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 6 }}>
-                Workspace &gt; Today&apos;s Plan
-              </div>
               <div className="main-header">
                 <div>
-                  <h1 style={{ fontSize: "1.7rem", fontWeight: 700, letterSpacing: "-0.02em" }}>Daily Adaptive Schedule</h1>
-                  <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>Your day, shaped around how you work.</p>
-                  <p style={{ color: "#a5b4fc", fontSize: "0.82rem", marginTop: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                  <h1 style={{ fontSize: "1.65rem", fontWeight: 700, letterSpacing: "-0.02em" }}>Daily Schedule</h1>
+                  <p style={{ color: "#a5b4fc", fontSize: "0.82rem", marginTop: 4, display: "flex", alignItems: "center", gap: 6 }}>
                     <i className="bx bx-sparkles" />
-                    <span>AI Planner ready — describe a task in plain text to auto-assign time, serial order &amp; reschedule.</span>
+                    <span>AI ready — describe a task below.</span>
                   </p>
                 </div>
                 <button type="button" className="date-pill" style={{ cursor: "pointer" }} onClick={() => setActiveTab("calendar")}>
@@ -381,16 +377,16 @@ export default function App() {
               {banner && <div className="alert">{banner}</div>}
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                <span style={{ fontWeight: 600, fontSize: "0.92rem" }}>Daily timeline</span>
+                <span style={{ fontWeight: 600, fontSize: "0.9rem" }}>Timeline</span>
                 <span className="mono" style={{ fontSize: "0.78rem", color: "var(--success)" }}>
-                  {doneCount} of {tasks.length} done
+                  {doneCount}/{tasks.length} done
                 </span>
               </div>
 
               <div className="peak-box">
                 <div className="peak-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <i className="bx bx-bolt-circle" />
-                  <span>Peak Focus Window ({peakWindowLabel})</span>
+                  <span>Peak ({peakWindowLabel})</span>
                 </div>
                 <div className="now-divider">
                   <span className="mono">{fmtTime(nowMinutes())}</span>
@@ -401,7 +397,7 @@ export default function App() {
                 <div className="timeline">
                   {tasks.length === 0 && (
                     <div className="card" style={{ color: "var(--text-muted)" }}>
-                      No tasks yet. Describe a task in the AI chat bar below to schedule it automatically.
+                      No tasks yet.
                     </div>
                   )}
                   {tasks.map((t, idx) => (
@@ -792,9 +788,9 @@ export default function App() {
               className="task-input"
               value={nlText}
               onChange={(e) => setNlText(e.target.value)}
-              placeholder="Chat to add & auto-schedule... e.g., Finish OS assignment 60m urgent before 11pm"
+              placeholder="Describe a task... e.g., OS study 45m by 11pm"
             />
-            <button className="btn btn-primary" type="submit">Schedule with AI</button>
+            <button className="btn btn-primary" type="submit">Schedule</button>
           </div>
         </form>
       </div>
