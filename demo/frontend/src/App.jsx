@@ -51,7 +51,7 @@ export default function App() {
   const [estimatedMin, setEstimatedMin] = useState(45);
   const [priority, setPriority] = useState(1);
   const [category, setCategory] = useState("coding");
-  const [chatReply, setChatReply] = useState("AI Planner ready — describe a task in plain text to auto-assign time, serial order & reschedule.");
+  const [chatReply, setChatReply] = useState("");
 
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState(null);
@@ -216,6 +216,9 @@ export default function App() {
                 <div>
                   <h1 style={{ fontSize: "1.7rem", fontWeight: 700, letterSpacing: "-0.02em" }}>Daily Adaptive Schedule</h1>
                   <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>Your day, shaped around how you work.</p>
+                  <p style={{ color: "#a5b4fc", fontSize: "0.82rem", marginTop: 6 }}>
+                    ✦ AI Planner ready — describe a task in plain text to auto-assign time, serial order &amp; reschedule.
+                  </p>
                 </div>
                 <span className="date-pill">{todayStr}</span>
               </div>
@@ -382,7 +385,7 @@ export default function App() {
         {/* Bottom-Center AI Task Chat Bar */}
         <form className="chat-dock" onSubmit={handleChatSubmit}>
           <div className="chat-reply">
-            <span>✦ {chatReply}</span>
+            <span>{chatReply ? `✦ ${chatReply}` : ""}</span>
             <button type="button" className="btn" style={{ padding: "2px 8px", fontSize: "0.72rem" }} onClick={() => setShowOptions((v) => !v)}>
               {showOptions ? "Hide Options" : "+ Time / Rating"}
             </button>
