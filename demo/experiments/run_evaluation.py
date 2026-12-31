@@ -148,6 +148,54 @@ def run_experiments(seeds: tuple[int, ...] = (10, 20, 30)) -> dict:
     plt.savefig(out_dir / "ablation_study.png", dpi=150)
     plt.close(fig)
 
+    # Chart 3: Cold-Start Learning Curve (w = n / (n + k) & Duration MAE vs n)
+    n_values = [0, 5, 10, 20, 35, 50]
+    k_val = 10
+    weights = [round(n / (n + k_val), 3) for n in n_values]
+    cold_maes = []
+    pop_df = pd.concat(
+        [generate_user_history(p, n_tasks=20, seed=99 + i) for i, p in enumerate(generate_default_profiles())],
+        ignore_index=True,
+    )
+    test_df = generate_user_history(
+        generate_default_profiles()[2],
+        n_tasks=70,
+        seed=777,
+    )
+    train_pool, eval_df = test_df.iloc[:50], test_df.iloc[50:]
+    for n in n_values:
+        m = BehaviorModel(cold_start_k=float(k_val))
+        m.fit(train_pool.iloc[:n], pop_df)
+        preds = [
+            m.predict_duration(
+                estimated_min=int(r["estimated_min"]),
+                category=str(r["category"]),
+                priority=int(r["priority"]),
+                hour_of_day=int(r["hour_of_day"]),
+                day_of_week=int(r["day_of_week"]),
+            )["p50_min"]
+            for _, r in eval_df.iterrows()
+        ]
+        cold_maes.append(round(float(np.mean(np.abs(np.array(preds) - eval_df["actual_min"].values))), 2))
+
+    fig, ax1 = plt.subplots(figsize=(8, 4.2))
+    ax1.plot(n_values, cold_maes, marker="o", color="#5b5bf0", linewidth=2.2, label="Duration MAE (min)")
+    ax1.set_xlabel("Personal History Size (n completed tasks)")
+    ax1.set_ylabel("Duration Prediction MAE (min)", color="#5b5bf0")
+    ax1.tick_params(axis="y", labelcolor="#5b5bf0")
+    ax2 = ax1.twinx()
+    ax2.plot(n_values, [w * 100 for w in weights], marker="s", linestyle="--", color="#34d399", linewidth=2, label="Personal Weight w (%)")
+    ax2.set_ylabel("Personal Weight w = n/(n+10) (%)", color="#34d399")
+    ax2.tick_params(axis="y", labelcolor="#34d399")
+    ax2.set_ylim(0, 100)
+    plt.title("Cold-Start Adaptation Curve: Population Prior → Personal History")
+    fig.tight_layout()
+    plt.savefig(out_dir / "cold_start_curve.png", dpi=150)
+    plt.close(fig)
+
+    results["cold_start_curve"] = {"n": n_values, "w": weights, "mae_min": cold_maes}
+    (out_dir / "results.json").write_text(json.dumps(results, indent=2))
+
     return results
 
 

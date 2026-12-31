@@ -145,6 +145,8 @@ export default function App() {
   const [insights, setInsights] = useState({ cold_start_w: 0, completion_rate: null, peak_window: "9:00 AM - 12:00 PM" });
   const [evalData, setEvalData] = useState(null);
   const [historyFilter, setHistoryFilter] = useState("all");
+  const [interruptReason, setInterruptReason] = useState("social");
+  const [replanSummary, setReplanSummary] = useState(null);
 
   // Bottom AI chat state
   const [nlText, setNlText] = useState("");
@@ -282,12 +284,21 @@ export default function App() {
         task_id: taskId,
         action,
         delay_min: Number(delayIncrement),
+        interruption_category: action === "interrupted" ? interruptReason : undefined,
         now_min: nowMinutes(),
         day_end_min: parseTimeToMin(endTime),
       }),
     });
     const data = await res.json();
-    if (data.explanation) setBanner(data.explanation);
+    if (data.rescheduled) {
+      setReplanSummary({
+        moved: (data.moved_tasks || []).length,
+        dropped: (data.dropped_tasks || []).length,
+        text: data.explanation || "Remaining tasks dynamically rescheduled.",
+      });
+    } else if (data.explanation) {
+      setBanner(data.explanation);
+    }
     await refresh();
   }
 
@@ -345,6 +356,30 @@ export default function App() {
     const a = document.createElement("a");
     a.href = url;
     a.download = "adaptivetask_export.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportAnonymizedCsv() {
+    const header = "task_id,category,priority,estimated_min,planned_min,actual_min,interruption_count,interruption_minutes,status\n";
+    const rows = tasks.map((t, idx) =>
+      [
+        `T-${idx + 1}`,
+        t.category || "general",
+        t.priority ?? 2,
+        t.estimated_min ?? 0,
+        t.planned_min ?? t.estimated_min ?? 0,
+        t.actual_min ?? "",
+        t.interruption_count ?? 0,
+        t.interruption_minutes ?? 0,
+        t.status || "queued",
+      ].join(",")
+    );
+    const blob = new Blob([header + rows.join("\n")], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "adaptivetask_anonymized_study.csv";
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -511,6 +546,18 @@ export default function App() {
                 </button>
               </div>
 
+              {replanSummary && (
+                <div className="alert" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, borderColor: "var(--accent-default)" }}>
+                  <div>
+                    <div className="mono" style={{ fontSize: "0.7rem", color: "var(--accent-hover)", marginBottom: 4 }}>
+                      LIVE REPLAN · {replanSummary.moved} MOVED · {replanSummary.dropped} DROPPED
+                    </div>
+                    <div style={{ fontSize: "0.84rem" }}>{replanSummary.text}</div>
+                  </div>
+                  <button type="button" className="btn" style={{ padding: "2px 8px" }} onClick={() => setReplanSummary(null)} aria-label="Dismiss replan notice">×</button>
+                </div>
+              )}
+
               {banner && <div className="alert">{banner}</div>}
 
               {tasks.length === 0 ? (
@@ -595,6 +642,18 @@ export default function App() {
                                   <>
                                     <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "done")}>Done</button>
                                     <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "delay")}>+{delayIncrement}m</button>
+                                    <select
+                                      className="task-input"
+                                      aria-label="Interruption reason"
+                                      value={interruptReason}
+                                      onChange={(e) => setInterruptReason(e.target.value)}
+                                      style={{ width: 96, flex: "none", padding: "3px 6px", fontSize: "0.76rem" }}
+                                    >
+                                      <option value="social">Social</option>
+                                      <option value="fatigue">Fatigue</option>
+                                      <option value="errand">Errand</option>
+                                      <option value="overrun">Overrun</option>
+                                    </select>
                                     <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "interrupted")}>Interrupted</button>
                                   </>
                                 )}
@@ -959,11 +1018,19 @@ export default function App() {
                   </div>
                   <div className="setting-row">
                     <div>
-                      <strong>Export or Clean Up</strong>
-                      <div className="setting-desc">Download your tasks as JSON or remove completed tasks</div>
+                      <strong>User Study Kit (SUS &amp; NASA-TLX)</strong>
+                      <div className="setting-desc">Pilot protocol: 10–20 participants, consent-based logging, post-study usability &amp; workload forms</div>
                     </div>
-                    <div style={{ display: "flex", gap: 8 }}>
+                    <span className="pill-tag">Pilot Ready</span>
+                  </div>
+                  <div className="setting-row">
+                    <div>
+                      <strong>Export or Clean Up</strong>
+                      <div className="setting-desc">Download tasks as JSON, anonymized study CSV, or remove completed tasks</div>
+                    </div>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                       <button type="button" className="btn" onClick={exportTasksJson}>Export JSON</button>
+                      <button type="button" className="btn" onClick={exportAnonymizedCsv}>Anonymized CSV</button>
                       <button type="button" className="btn" style={{ color: "var(--danger)" }} onClick={clearCompletedTasks}>Clear Done</button>
                     </div>
                   </div>

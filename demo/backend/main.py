@@ -106,6 +106,7 @@ class CheckinInput(BaseModel):
     task_id: str
     action: str  # done | delay | interrupted
     delay_min: int = 20
+    interruption_category: Optional[str] = None
     now_min: Optional[int] = None
     day_end_min: int = 23 * 60 + 59
 
@@ -225,9 +226,11 @@ def checkin_task(payload: CheckinInput):
         return {"task": target, "rescheduled": False, "cold_start_w": _model.cold_start_weight(), "explanation": f"Marked '{target['title']}' as done and updated model (w={_model.cold_start_weight()})."}
 
     if payload.action in ("delay", "interrupted"):
+        cat = (payload.interruption_category or "general").strip().lower()
         if payload.action == "interrupted":
             target["interruption_count"] = int(target.get("interruption_count", 0)) + 1
             target["interruption_minutes"] = int(target.get("interruption_minutes", 0)) + payload.delay_min
+            log_event("interruption", f"{cat}|{payload.delay_min}|{target['title']}")
         target["status"] = "interrupted" if payload.action == "interrupted" else "queued"
         upsert_task(target)
 
@@ -242,8 +245,9 @@ def checkin_task(payload: CheckinInput):
         for item in res["schedule"]:
             upsert_task(item)
 
+        reason_label = f"{payload.action} ({cat}, +{payload.delay_min}m)" if payload.action == "interrupted" else f"{payload.action} (+{payload.delay_min}m)"
         explanation = explain_reschedule(
-            reason=f"{payload.action} (+{payload.delay_min}m)",
+            reason=reason_label,
             moved_tasks=res["moved_tasks"],
             dropped_tasks=res["dropped_tasks"],
         )

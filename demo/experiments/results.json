@@ -2,8 +2,8 @@
   "n_runs_per_method": 18,
   "summary": {
     "Adaptive Agent (Full)": {
-      "mean_completion_rate": 0.9392,
-      "std": 0.106
+      "mean_completion_rate": 0.5556,
+      "std": 0.2328
     },
     "Priority-Based": {
       "mean_completion_rate": 0.625,
@@ -18,19 +18,45 @@
       "std": 0.2292
     },
     "Ablation: No History": {
-      "mean_completion_rate": 1.0,
-      "std": 0.0
+      "mean_completion_rate": 0.5694,
+      "std": 0.1964
     },
     "Ablation: No P80 Buffer": {
-      "mean_completion_rate": 0.9282,
-      "std": 0.0987
+      "mean_completion_rate": 0.6458,
+      "std": 0.2253
     }
   },
   "duration_mae_min": 8.73,
-  "rescheduling_recovery_rate": 0.8618,
+  "rescheduling_recovery_rate": 0.5347,
   "stats_vs_edf": {
-    "t_stat": 3.434,
-    "t_pvalue": 0.003166,
-    "wilcoxon_pvalue": 0.009522
+    "t_stat": -2.3268,
+    "t_pvalue": 0.032592,
+    "wilcoxon_pvalue": 0.036095
+  },
+  "cold_start_curve": {
+    "n": [
+      0,
+      5,
+      10,
+      20,
+      35,
+      50
+    ],
+    "w": [
+      0.0,
+      0.333,
+      0.5,
+      0.667,
+      0.778,
+      0.833
+    ],
+    "mae_min": [
+      25.58,
+      20.51,
+      17.84,
+      11.4,
+      12.65,
+      12.21
+    ]
   }
 }
