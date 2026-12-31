@@ -768,14 +768,19 @@ export default function App() {
                                     <select
                                       className="task-input"
                                       aria-label="Interruption reason"
+                                      title="Why did this task get interrupted?"
                                       value={interruptReason}
                                       onChange={(e) => setInterruptReason(e.target.value)}
-                                      style={{ width: 96, flex: "none", padding: "3px 6px", fontSize: "0.76rem" }}
+                                      style={{ width: 158, flex: "none", padding: "3px 6px", fontSize: "0.75rem" }}
                                     >
-                                      <option value="social">Social</option>
-                                      <option value="fatigue">Fatigue</option>
-                                      <option value="errand">Errand</option>
-                                      <option value="overrun">Overrun</option>
+                                      <option value="social">Phone / Social</option>
+                                      <option value="fatigue">Tired / Break</option>
+                                      <option value="errand">Family / Errand</option>
+                                      <option value="overrun">Took Longer</option>
+                                      <option value="meeting">Call / Meeting</option>
+                                      <option value="tech">Tech / Wi-Fi Issue</option>
+                                      <option value="environment">Noise / Distraction</option>
+                                      <option value="other">Other Reason</option>
                                     </select>
                                     <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "interrupted")}>Interrupted</button>
                                   </>
