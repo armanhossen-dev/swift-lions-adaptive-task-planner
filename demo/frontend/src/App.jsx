@@ -407,13 +407,6 @@ export default function App() {
         </div>
 
         <div style={{ width: "100%" }}>
-          {showLeft && (
-            <div className="sidebar-stats" style={{ marginBottom: 10 }}>
-              <div className="stat-row"><span>Cold-Start Blend</span><strong className="mono">w = {insights.cold_start_w ?? 0}</strong></div>
-              <div className="stat-bar"><div className="stat-bar-fill" style={{ width: `${coldPct}%` }} /></div>
-              <div className="stat-row"><span>Done / Remaining</span><strong className="mono">{doneCount} / {remainingCount}</strong></div>
-            </div>
-          )}
           <button type="button" title="Settings" className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
             <i className="bx bx-cog" />{showLeft && <span>Settings</span>}
           </button>
