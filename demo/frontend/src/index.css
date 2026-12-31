@@ -701,7 +701,125 @@ body.theme-light .nav-item.active i {
   flex-wrap: wrap;
 }
 
-/* Bottom Bar: Left Sidebar Toggle + Center AI Chat Dock + Right Insights Toggle */
+/* Centered Claude-style Composer & Model Popover */
+.composer-wrap {
+  width: 100%;
+  max-width: 680px;
+  margin: 20px auto 0;
+  position: relative;
+}
+
+.composer-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 14px 16px 10px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+}
+
+.composer-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.96rem;
+  outline: none;
+  margin-bottom: 12px;
+}
+
+.composer-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.seg-pill {
+  display: inline-flex;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 2px;
+}
+
+.seg-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: #2b2b33;
+  color: #ffffff;
+}
+
+body.theme-light .seg-btn.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.model-trigger {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.model-trigger:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.model-menu {
+  position: absolute;
+  right: 0;
+  bottom: 56px;
+  width: 310px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+  z-index: 50;
+}
+
+.model-opt {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 10px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.model-opt:hover {
+  background: var(--bg-elevated);
+}
+
+.model-opt-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
 .bottom-bar {
   position: sticky;
   bottom: 16px;

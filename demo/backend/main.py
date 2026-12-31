@@ -59,6 +59,7 @@ class TaskUpdate(BaseModel):
 
 class NaturalTaskInput(BaseModel):
     text: str = Field(..., min_length=1)
+    model: str = "llama3.2:3b"
     category: Optional[str] = None
     priority: Optional[int] = Field(default=None, ge=1, le=3)
     estimated_min: Optional[int] = Field(default=None, ge=10, le=360)
@@ -131,7 +132,7 @@ def remove_task(task_id: str):
 
 @app.post("/tasks/parse")
 def parse_task_endpoint(payload: NaturalTaskInput):
-    parsed = parse_natural_task(payload.text)
+    parsed = parse_natural_task(payload.text, model=payload.model)
     deadline_min = payload.end_time_min if payload.end_time_min is not None else min(23 * 60 + 59, parsed.deadline_hour * 60)
     task = {
         "task_id": f"t_{uuid.uuid4().hex[:8]}",

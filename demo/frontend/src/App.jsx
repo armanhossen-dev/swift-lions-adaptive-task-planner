@@ -36,6 +36,13 @@ function minToHHMM(min) {
 const PRIORITY_LABELS = { 1: "High", 2: "Medium", 3: "Low" };
 const STATUS_LABELS = { done: "Done", moved: "Moved", interrupted: "Interrupted", queued: "In progress" };
 
+const TOP_MODELS = [
+  { id: "qwen2.5:7b", label: "Qwen 2.5 7B", tag: "Recommended", desc: "Best structured JSON & task reasoning (~5 GB RAM)" },
+  { id: "llama3.2:3b", label: "Llama 3.2 3B", tag: "Fast", desc: "Fast local parsing & schedule explanations (~2.5 GB RAM)" },
+  { id: "phi3.5:3.8b", label: "Phi-3.5 Mini", tag: "Low RAM", desc: "Lightweight 3.8B model for standard laptops (~3 GB RAM)" },
+  { id: "mistral:7b", label: "Mistral 7B", tag: "Balanced", desc: "Strong instruction following for rescheduling notes (~5 GB RAM)" },
+];
+
 function ClockPicker({ label, value, onConfirm, onClose }) {
   const [h24, mInit] = (value || "22:00").split(":").map(Number);
   const [mode, setMode] = useState("hour"); // hour | minute
@@ -146,7 +153,10 @@ export default function App() {
   const [useP80Buffer, setUseP80Buffer] = useState(true);
   const [coldStartK, setColdStartK] = useState(10);
   const [compactCards, setCompactCards] = useState(false);
-  const [ollamaModel, setOllamaModel] = useState("llama3.2:3b");
+  const [ollamaModel, setOllamaModel] = useState("qwen2.5:7b");
+  const [effortMode, setEffortMode] = useState("Balanced");
+  const [composerMode, setComposerMode] = useState("plan");
+  const [showModelMenu, setShowModelMenu] = useState(false);
 
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState(null);
@@ -210,6 +220,7 @@ export default function App() {
     if (!nlText.trim()) return;
     const payload = {
       text: nlText,
+      model: ollamaModel,
       ...(showOptions
         ? {
             category,
@@ -789,6 +800,28 @@ export default function App() {
                 </div>
 
                 <div className="card">
+                  <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 8 }}>RECOMMENDED MODELS FOR THIS JOB (OLLAMA)</div>
+                  {TOP_MODELS.map((m) => (
+                    <div key={m.id} className="setting-row">
+                      <div>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <strong>{m.label}</strong>
+                          <span className="pill-tag">{m.tag}</span>
+                        </div>
+                        <div className="setting-desc">{m.desc} · <code>ollama pull {m.id}</code></div>
+                      </div>
+                      <button
+                        type="button"
+                        className={`btn ${ollamaModel === m.id ? "btn-primary" : ""}`}
+                        onClick={() => setOllamaModel(m.id)}
+                      >
+                        {ollamaModel === m.id ? "Active" : "Use"}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="card">
                   <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 8 }}>ML &amp; OLLAMA AGENT</div>
                   <div className="setting-row">
                     <div>
@@ -876,52 +909,97 @@ export default function App() {
             {showLeft ? "Hide Sidebar" : "Sidebar"}
           </button>
 
-          <form className="chat-dock" onSubmit={handleChatSubmit}>
-            <div className="chat-reply">
-              <span>{chatReply ? <><i className="bx bx-sparkles" style={{ marginRight: 5 }} />{chatReply}</> : ""}</span>
-              <button type="button" className="btn" style={{ padding: "2px 8px", fontSize: "0.72rem" }} onClick={() => setShowOptions((v) => !v)}>
-                {showOptions ? "Hide Options" : "+ Time / Rating"}
-              </button>
-            </div>
-            {showOptions && (
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-                <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
-                  From
-                  <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "Start", value: startTime, onChange: setStartTime })}>
-                    {fmtTime(parseTimeToMin(startTime))}
+          <form className="composer-wrap" onSubmit={handleChatSubmit}>
+            {showModelMenu && (
+              <div className="model-menu" role="menu">
+                {TOP_MODELS.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className="model-opt"
+                    onClick={() => {
+                      setOllamaModel(m.id);
+                      setShowModelMenu(false);
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: "0.86rem" }}>
+                        {m.label} <span className="pill-tag" style={{ marginLeft: 4 }}>{m.tag}</span>
+                      </div>
+                      <div className="model-opt-sub">{m.desc}</div>
+                    </div>
+                    {ollamaModel === m.id && <i className="bx bx-check" style={{ color: "#60a5fa", fontSize: "1.1rem" }} />}
                   </button>
-                </label>
-                <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
-                  To
-                  <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "End", value: endTime, onChange: setEndTime })}>
-                    {fmtTime(parseTimeToMin(endTime))}
-                  </button>
-                </label>
-                <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
-                  Min <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 62, flex: "none", padding: "4px 6px" }} value={estimatedMin} onChange={(e) => setEstimatedMin(e.target.value)} />
-                </label>
-                <select className="task-input" style={{ width: 106, flex: "none", padding: "4px 6px" }} value={priority} onChange={(e) => setPriority(e.target.value)}>
-                  <option value={1}>High (1)</option>
-                  <option value={2}>Medium (2)</option>
-                  <option value={3}>Low (3)</option>
-                </select>
-                <select className="task-input" style={{ width: 96, flex: "none", padding: "4px 6px" }} value={category} onChange={(e) => setCategory(e.target.value)}>
-                  <option value="coding">coding</option>
-                  <option value="reading">reading</option>
-                  <option value="writing">writing</option>
-                  <option value="lab">lab</option>
-                  <option value="admin">admin</option>
-                </select>
+                ))}
+                <div style={{ borderTop: "1px solid var(--border-default)", marginTop: 6, paddingTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center", paddingInline: 8 }}>
+                  <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>Effort</span>
+                  <div className="seg-pill">
+                    {["Quick", "Balanced", "Deep"].map((eff) => (
+                      <button key={eff} type="button" className={`seg-btn ${effortMode === eff ? "active" : ""}`} onClick={() => setEffortMode(eff)}>
+                        {eff}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
-            <div style={{ display: "flex", gap: 8 }}>
+
+            <div className="composer-box">
+              {chatReply && (
+                <div className="chat-reply" style={{ marginBottom: 6 }}>
+                  <span><i className="bx bx-sparkles" style={{ marginRight: 5 }} />{chatReply}</span>
+                </div>
+              )}
+              {showOptions && (
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+                  <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "Start", value: startTime, onChange: setStartTime })}>
+                    From: {fmtTime(parseTimeToMin(startTime))}
+                  </button>
+                  <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "End", value: endTime, onChange: setEndTime })}>
+                    To: {fmtTime(parseTimeToMin(endTime))}
+                  </button>
+                  <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 62, flex: "none", padding: "4px 6px" }} value={estimatedMin} onChange={(e) => setEstimatedMin(e.target.value)} title="Minutes" />
+                  <select className="task-input" style={{ width: 100, flex: "none", padding: "4px 6px" }} value={priority} onChange={(e) => setPriority(e.target.value)}>
+                    <option value={1}>High (1)</option>
+                    <option value={2}>Medium (2)</option>
+                    <option value={3}>Low (3)</option>
+                  </select>
+                  <select className="task-input" style={{ width: 92, flex: "none", padding: "4px 6px" }} value={category} onChange={(e) => setCategory(e.target.value)}>
+                    <option value="coding">coding</option>
+                    <option value="reading">reading</option>
+                    <option value="writing">writing</option>
+                    <option value="lab">lab</option>
+                    <option value="admin">admin</option>
+                  </select>
+                </div>
+              )}
               <input
-                className="task-input"
+                className="composer-input"
                 value={nlText}
                 onChange={(e) => setNlText(e.target.value)}
                 placeholder="Describe a task... e.g., OS study 45m by 11pm"
               />
-              <button className="btn btn-primary" type="submit">Schedule</button>
+              <div className="composer-toolbar">
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <button type="button" className="btn" style={{ padding: "5px 8px" }} onClick={() => setShowOptions((v) => !v)} title="Time & Rating options">
+                    <i className={`bx ${showOptions ? "bx-minus" : "bx-plus"}`} />
+                  </button>
+                  <div className="seg-pill">
+                    <button type="button" className={`seg-btn ${composerMode === "plan" ? "active" : ""}`} onClick={() => setComposerMode("plan")}>Plan</button>
+                    <button type="button" className={`seg-btn ${composerMode === "replan" ? "active" : ""}`} onClick={() => setComposerMode("replan")}>Auto-Reschedule</button>
+                  </div>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <button type="button" className="model-trigger" onClick={() => setShowModelMenu((v) => !v)}>
+                    <span>{(TOP_MODELS.find((m) => m.id === ollamaModel) || TOP_MODELS[0]).label}</span>
+                    <span style={{ color: "var(--text-muted)" }}>{effortMode}</span>
+                    <i className="bx bx-chevron-down" />
+                  </button>
+                  <button className="btn btn-primary" type="submit" style={{ padding: "6px 12px" }}>
+                    <i className="bx bx-up-arrow-alt" style={{ fontSize: "1.05rem" }} />
+                  </button>
+                </div>
+              </div>
             </div>
           </form>
 

@@ -38,14 +38,14 @@ def _call_ollama(prompt: str, model: str = "llama3.2:3b", timeout_sec: float = 3
         return None
 
 
-def parse_natural_task(text: str) -> ParsedTask:
+def parse_natural_task(text: str, model: str = "llama3.2:3b") -> ParsedTask:
     """Parse natural-language task input into a validated ParsedTask object."""
     prompt = (
         "Extract JSON with keys title, category (coding|reading|writing|admin|lab), "
-        "priority (1=high,2=medium,3=low), estimated_min (int), deadline_hour (9-22) "
+        "priority (1=high,2=medium,3=low), estimated_min (int), deadline_hour (9-23) "
         f"from: {text!r}. Return JSON only."
     )
-    raw = _call_ollama(prompt)
+    raw = _call_ollama(prompt, model=model)
     if raw:
         match = re.search(r"\{.*\}", raw, re.DOTALL)
         if match:
