@@ -456,6 +456,16 @@ export default function App() {
         </div>
 
         <div style={{ width: "100%" }}>
+          <a
+            href="https://github.com/armanhossen-dev/swift-lions-adaptive-task-planner"
+            target="_blank"
+            rel="noreferrer"
+            title="GitHub Repository"
+            className="nav-item"
+          >
+            <i className="bx bxl-github" />
+            {showLeft && <span>GitHub Repo</span>}
+          </a>
           <button type="button" title="Settings" className={`nav-item ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")}>
             <i className="bx bx-cog" />{showLeft && <span>Settings</span>}
           </button>
