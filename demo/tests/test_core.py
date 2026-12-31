@@ -84,6 +84,7 @@ def test_fastapi_endpoints(tmp_path, monkeypatch):
     chk = client.post("/checkin", json={"task_id": task_id, "action": "done"})
     assert chk.status_code == 200
     assert chk.json()["rescheduled"] is False
+    assert chk.json()["cold_start_w"] > 0.0
 
     ins = client.get("/insights")
     assert ins.status_code == 200

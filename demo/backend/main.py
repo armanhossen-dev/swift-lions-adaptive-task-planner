@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 from pathlib import Path
 import uuid
@@ -33,9 +33,44 @@ _model = BehaviorModel(cold_start_k=10.0).fit(pd.DataFrame(), _pop_df)
 _planner = AdaptivePlanner(_model)
 
 
+def _refit_from_db() -> None:
+    """Closed-loop feedback: re-fit BehaviorModel from completed SQLite tasks."""
+    done_rows = [t for t in list_tasks() if t.get("status") == "done" and t.get("actual_min")]
+    if not done_rows:
+        _model.fit(pd.DataFrame(), _pop_df)
+        return
+
+    now = datetime.now()
+    records = []
+    for t in done_rows:
+        start_min = int(t.get("start_min") or 9 * 60)
+        sched_dt = now.replace(hour=min(23, start_min // 60), minute=start_min % 60, second=0, microsecond=0)
+        actual_min = int(t["actual_min"])
+        dl_min = int(t.get("deadline_min") or 23 * 60 + 59)
+        dl_dt = now.replace(hour=min(23, dl_min // 60), minute=dl_min % 60, second=0, microsecond=0)
+        records.append({
+            "user_id": "live_user",
+            "task_id": t["task_id"],
+            "category": t.get("category", "coding"),
+            "priority": int(t.get("priority", 2)),
+            "estimated_min": int(t["estimated_min"]),
+            "actual_min": actual_min,
+            "deadline": dl_dt.isoformat(),
+            "scheduled_start": sched_dt.isoformat(),
+            "actual_start": sched_dt.isoformat(),
+            "completed_at": (sched_dt + timedelta(minutes=actual_min)).isoformat(),
+            "interruption_count": int(t.get("interruption_count", 0)),
+            "interruption_minutes": int(t.get("interruption_minutes", 0)),
+            "hour_of_day": sched_dt.hour,
+            "day_of_week": sched_dt.weekday(),
+        })
+    _model.fit(pd.DataFrame(records), _pop_df)
+
+
 @app.on_event("startup")
 def startup() -> None:
     init_db()
+    _refit_from_db()
 
 
 class TaskCreate(BaseModel):
@@ -185,8 +220,9 @@ def checkin_task(payload: CheckinInput):
         target["status"] = "done"
         target["actual_min"] = target.get("planned_min") or target["estimated_min"]
         upsert_task(target)
+        _refit_from_db()
         log_event("checkin", f"Completed {target['title']}")
-        return {"task": target, "rescheduled": False, "explanation": f"Marked '{target['title']}' as done."}
+        return {"task": target, "rescheduled": False, "cold_start_w": _model.cold_start_weight(), "explanation": f"Marked '{target['title']}' as done and updated model (w={_model.cold_start_weight()})."}
 
     if payload.action in ("delay", "interrupted"):
         if payload.action == "interrupted":
