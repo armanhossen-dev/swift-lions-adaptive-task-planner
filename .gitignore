@@ -1,4 +1,10 @@
 .DS_Store
+__pycache__/
+*.pyc
+demo/.venv/
+demo/frontend/node_modules/
+demo/frontend/dist/
+demo/*.db
 FYDP (Title Defense)/submited for fypyd/*
 !FYDP (Title Defense)/submited for fypyd/.gitkeep
 !FYDP (Title Defense)/submited for fypyd/README.md

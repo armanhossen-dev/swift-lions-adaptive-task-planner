@@ -1,0 +1,199 @@
+"""FastAPI application for AdaptiveTask.ai prototype."""
+
+from __future__ import annotations
+
+import uuid
+from typing import Optional
+import pandas as pd
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from simulator.user_simulator import UserProfile, generate_user_history
+from models.predictors import BehaviorModel
+from scheduler.cp_sat_planner import AdaptivePlanner
+from scheduler.rescheduler import reschedule_remaining
+from llm.ollama_client import parse_natural_task, explain_reschedule
+from backend.db import init_db, list_tasks, upsert_task, log_event
+
+app = FastAPI(title="AdaptiveTask.ai API", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Bootstrap population + sample user model at startup
+_pop_df = generate_user_history(UserProfile("pop_prior", pace="normal"), n_tasks=60, seed=1)
+_model = BehaviorModel(cold_start_k=10.0).fit(pd.DataFrame(), _pop_df)
+_planner = AdaptivePlanner(_model)
+
+
+@app.on_event("startup")
+def startup() -> None:
+    init_db()
+
+
+class TaskCreate(BaseModel):
+    title: str = Field(..., min_length=1)
+    category: str = "coding"
+    priority: int = Field(default=2, ge=1, le=3)
+    estimated_min: int = Field(default=45, ge=10, le=360)
+    deadline_min: int = Field(default=18 * 60, ge=8 * 60, le=22 * 60)
+
+
+class NaturalTaskInput(BaseModel):
+    text: str = Field(..., min_length=1)
+
+
+class CheckinInput(BaseModel):
+    task_id: str
+    action: str  # done | delay | interrupted
+    delay_min: int = 20
+    now_min: int = 14 * 60
+
+
+class ReplanInput(BaseModel):
+    now_min: int = 14 * 60
+    reason: str = "manual replan"
+    delay_extra_min: int = 0
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/tasks")
+def create_task(payload: TaskCreate):
+    task = {
+        "task_id": f"t_{uuid.uuid4().hex[:8]}",
+        "title": payload.title,
+        "category": payload.category,
+        "priority": payload.priority,
+        "estimated_min": payload.estimated_min,
+        "deadline_min": payload.deadline_min,
+        "status": "queued",
+    }
+    upsert_task(task)
+    return {"task": task}
+
+
+@app.post("/tasks/parse")
+def parse_task_endpoint(payload: NaturalTaskInput):
+    parsed = parse_natural_task(payload.text)
+    task = {
+        "task_id": f"t_{uuid.uuid4().hex[:8]}",
+        "title": parsed.title,
+        "category": parsed.category,
+        "priority": parsed.priority,
+        "estimated_min": parsed.estimated_min,
+        "deadline_min": parsed.deadline_hour * 60,
+        "status": "queued",
+    }
+    upsert_task(task)
+    return {"parsed": parsed.model_dump(), "task": task}
+
+
+@app.get("/schedule")
+def get_schedule(day_start_min: int = 8 * 60):
+    tasks = list_tasks()
+    done_tasks = [t for t in tasks if t["status"] == "done"]
+    pending = [t for t in tasks if t["status"] != "done"]
+
+    if not pending:
+        return {"scheduled": done_tasks, "dropped": [], "cold_start_w": _model.cold_start_weight()}
+
+    plan = _planner.plan(pending, day_start_min=day_start_min)
+    for item in plan["scheduled"]:
+        upsert_task(item)
+
+    combined = sorted(done_tasks + plan["scheduled"], key=lambda t: t["start_min"] or 0)
+    return {
+        "scheduled": combined,
+        "dropped": plan["dropped"],
+        "cold_start_w": _model.cold_start_weight(),
+    }
+
+
+@app.post("/checkin")
+def checkin_task(payload: CheckinInput):
+    tasks = list_tasks()
+    target = next((t for t in tasks if t["task_id"] == payload.task_id), None)
+    if not target:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    if payload.action == "done":
+        target["status"] = "done"
+        target["actual_min"] = target.get("planned_min") or target["estimated_min"]
+        upsert_task(target)
+        log_event("checkin", f"Completed {target['title']}")
+        return {"task": target, "rescheduled": False, "explanation": f"Marked '{target['title']}' as done."}
+
+    if payload.action in ("delay", "interrupted"):
+        if payload.action == "interrupted":
+            target["interruption_count"] = int(target.get("interruption_count", 0)) + 1
+            target["interruption_minutes"] = int(target.get("interruption_minutes", 0)) + payload.delay_min
+        target["status"] = "interrupted" if payload.action == "interrupted" else "queued"
+        upsert_task(target)
+
+        res = reschedule_remaining(
+            current_schedule=list_tasks(),
+            now_min=payload.now_min,
+            planner=_planner,
+            delay_extra_min=payload.delay_min,
+        )
+        for item in res["schedule"]:
+            upsert_task(item)
+
+        explanation = explain_reschedule(
+            reason=f"{payload.action} (+{payload.delay_min}m)",
+            moved_tasks=res["moved_tasks"],
+            dropped_tasks=res["dropped_tasks"],
+        )
+        log_event("replan", explanation)
+        return {
+            "rescheduled": True,
+            "schedule": res["schedule"],
+            "moved_tasks": res["moved_tasks"],
+            "dropped_tasks": res["dropped_tasks"],
+            "explanation": explanation,
+        }
+
+    raise HTTPException(status_code=400, detail="Invalid action; expected done, delay, or interrupted")
+
+
+@app.post("/replan")
+def replan_endpoint(payload: ReplanInput):
+    res = reschedule_remaining(
+        current_schedule=list_tasks(),
+        now_min=payload.now_min,
+        planner=_planner,
+        delay_extra_min=payload.delay_extra_min,
+    )
+    for item in res["schedule"]:
+        upsert_task(item)
+    explanation = explain_reschedule(payload.reason, res["moved_tasks"], res["dropped_tasks"])
+    return {
+        "schedule": res["schedule"],
+        "moved_tasks": res["moved_tasks"],
+        "dropped_tasks": res["dropped_tasks"],
+        "explanation": explanation,
+    }
+
+
+@app.get("/insights")
+def get_insights():
+    tasks = list_tasks()
+    done = [t for t in tasks if t["status"] == "done"]
+    total = len(tasks)
+    on_time = sum(1 for t in done if (t.get("end_min") or 0) <= t["deadline_min"])
+    return {
+        "total_tasks": total,
+        "completed_tasks": len(done),
+        "completion_rate": round(on_time / total, 3) if total else None,
+        "cold_start_w": _model.cold_start_weight(),
+        "population_ratio": round(_model.population_ratio, 2),
+        "peak_window": "9:00 AM - 12:00 PM",
+    }
