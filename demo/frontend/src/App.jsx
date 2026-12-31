@@ -330,7 +330,7 @@ export default function App() {
           ? {
               category,
               priority: Number(priority),
-              estimated_min: durMin,
+              estimated_min: Math.max(1, liveEndMin - liveStartMin),
               end_time_min: liveEndMin,
             }
           : customEndTime
@@ -1406,9 +1406,8 @@ export default function App() {
                           setEndTime(val);
                           setCustomEndTime(true);
                           const diff = parseTimeToMin(val) - parseTimeToMin(startTime);
-                          if (diff >= 10 && diff <= 360) {
+                          if (diff >= 1 && diff <= 360) {
                             setEstimatedMin(diff);
-                            setDurationText(minToDurationHHMM(diff));
                           }
                         },
                       })
@@ -1416,23 +1415,6 @@ export default function App() {
                   >
                     To: {fmtTime(parseTimeToMin(endTime))}
                   </button>
-                  <input
-                    type="text"
-                    className="task-input mono"
-                    style={{ width: 68, flex: "none", padding: "4px 6px", textAlign: "center" }}
-                    value={durationText}
-                    onChange={(e) => setDurationText(e.target.value)}
-                    onBlur={() => {
-                      const mins = parseDurationHHMM(durationText);
-                      setEstimatedMin(mins);
-                      setDurationText(minToDurationHHMM(mins));
-                      if (!customEndTime) {
-                        setEndTime(minToHHMM(Math.min(23 * 60 + 59, parseTimeToMin(startTime) + mins)));
-                      }
-                    }}
-                    title="Duration (HH:MM)"
-                    placeholder="HH:MM"
-                  />
                   <select className="task-input" style={{ width: 100, flex: "none", padding: "4px 6px" }} value={priority} onChange={(e) => setPriority(e.target.value)}>
                     <option value={1}>High (1)</option>
                     <option value={2}>Medium (2)</option>
