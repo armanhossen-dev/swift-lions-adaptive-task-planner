@@ -1006,9 +1006,11 @@ export default function App() {
                       <div>
                         <div style={{ fontWeight: 600, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                           <span>{m.label}</span>
-                          <span className="pill-tag" style={{ color: installed ? "var(--success)" : "var(--warning)" }}>
-                            {installed ? "Installed" : "Download"}
-                          </span>
+                          {installed && (
+                            <span className="pill-tag" style={{ color: "var(--success)" }}>
+                              Installed
+                            </span>
+                          )}
                         </div>
                         <div className="model-opt-sub">{m.desc}</div>
                       </div>
