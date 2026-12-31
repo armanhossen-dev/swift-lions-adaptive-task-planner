@@ -435,6 +435,7 @@ export default function App() {
       {/* Center Workspace + Bottom AI Chat */}
       <div className="main-wrap">
         <main className="main">
+          <div key={activeTab} className="tab-pane">
           {activeTab === "plan" && (
             <>
               <div className="main-header">
@@ -926,6 +927,7 @@ export default function App() {
               </div>
             </>
           )}
+          </div>
         </main>
 
         {/* Bottom Bar: Centered AI Composer */}
@@ -1026,51 +1028,69 @@ export default function App() {
         </div>
       </div>
 
-      {/* Right Panel: Behavioral Model & Evaluation Snapshot */}
+      {/* Right Panel: Behavioral Monitoring & Intelligence */}
       {showRight && (
         <aside className="right-panel">
-          <div>
-            <div className="mono" style={{ fontSize: "0.7rem", color: "var(--text-muted)", letterSpacing: "0.08em" }}>
-              PLANNER INTELLIGENCE
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div>
+              <div className="mono" style={{ fontSize: "0.68rem", color: "var(--text-muted)", letterSpacing: "0.08em" }}>
+                BEHAVIORAL MONITOR
+              </div>
+              <h2 style={{ fontSize: "1.1rem", fontWeight: 700, marginTop: 2 }}>Pace &amp; Insights</h2>
             </div>
-            <h2 style={{ fontSize: "1.15rem", fontWeight: 700, marginTop: 4 }}>Behavioral Model &amp; Evaluation Snapshot</h2>
+            <span className="pill-tag" style={{ color: "var(--success)" }}>
+              <i className="bx bx-pulse" style={{ marginRight: 4 }} />Adaptive
+            </span>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            <div className="intel-metric">
+              <div className="intel-head"><span>PACE</span><i className="bx bx-tachometer" /></div>
+              <div className="intel-val mono">{insights.population_ratio ?? 1.18}x</div>
+            </div>
+            <div className="intel-metric">
+              <div className="intel-head"><span>COLD-START</span><i className="bx bx-brain" /></div>
+              <div className="intel-val mono">w = {insights.cold_start_w ?? 0}</div>
+            </div>
+          </div>
+
+          <div className="intel-metric">
+            <div className="intel-head"><span>PEAK FOCUS WINDOW</span><i className="bx bx-bolt-circle" /></div>
+            <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>{peakWindowLabel}</div>
+            <div className="stat-bar" style={{ marginTop: 4 }}>
+              <div className="stat-bar-fill" style={{ width: `${Math.max(8, coldPct)}%` }} />
+            </div>
+            <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
+              Personal weight {coldPct}% · Population {100 - coldPct}%
+            </div>
           </div>
 
           <div className="card">
-            <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>Personal Pace &amp; Risk</div>
-            <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", display: "grid", gap: 8 }}>
-              <div><span className="mono" style={{ color: "var(--text-muted)" }}>Pace Ratio:</span> <strong>{insights.population_ratio ?? 1.18}x</strong></div>
-              <div><span className="mono" style={{ color: "var(--text-muted)" }}>Peak Window:</span> <strong>{insights.peak_window}</strong></div>
-              <div><span className="mono" style={{ color: "var(--text-muted)" }}>Cold-Start w:</span> <strong>{insights.cold_start_w ?? 0}</strong></div>
-            </div>
-          </div>
-
-          <div className="card">
-            <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>Weekly Insights</div>
+            <div className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 10 }}>PERFORMANCE</div>
             <div className="stat-row">
-              <span>Task Completion Rate</span>
+              <span>Completion Rate</span>
               <strong className="mono">{insights.completion_rate != null ? `${Math.round(insights.completion_rate * 100)}%` : "—"}</strong>
             </div>
-            <div className="stat-row" style={{ marginTop: 6 }}>
+            <div className="stat-row" style={{ marginTop: 8 }}>
               <span>Duration MAE (Sim)</span>
               <strong className="mono">{evalData ? `${evalData.duration_mae_min}m` : "—"}</strong>
             </div>
-            <div className="stat-row" style={{ marginTop: 6 }}>
-              <span>Rescheduling Recovery</span>
-              <strong className="mono" style={{ color: "#a5b4fc" }}>{evalData ? `${(evalData.rescheduling_recovery_rate * 100).toFixed(1)}%` : "—"}</strong>
+            <div className="stat-row" style={{ marginTop: 8 }}>
+              <span>Recovery Rate</span>
+              <strong className="mono" style={{ color: "var(--accent-default)" }}>{evalData ? `${(evalData.rescheduling_recovery_rate * 100).toFixed(1)}%` : "—"}</strong>
             </div>
           </div>
 
           {evalData && (
             <div className="card">
-              <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>Baseline Comparison</div>
+              <div className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 10 }}>BASELINES (SIM)</div>
               {["Adaptive Agent (Full)", "Priority-Based", "EDF", "Rule-Based (+15m)"].map((name) => {
                 const m = evalData.summary[name];
                 if (!m) return null;
                 return (
                   <div key={name} style={{ marginBottom: 8 }}>
-                    <div className="stat-row" style={{ fontSize: "0.76rem", marginBottom: 4 }}>
-                      <span>{name}</span>
+                    <div className="stat-row" style={{ fontSize: "0.75rem", marginBottom: 4 }}>
+                      <span>{name.replace(" (Full)", "")}</span>
                       <span className="mono">{(m.mean_completion_rate * 100).toFixed(1)}%</span>
                     </div>
                     <div className="stat-bar">

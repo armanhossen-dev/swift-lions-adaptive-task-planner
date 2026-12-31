@@ -251,15 +251,75 @@ body.theme-light .nav-item.active i {
   color: #ffffff;
 }
 
+/* Smooth 60fps GPU-composited animations */
+@keyframes tabIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tab-pane {
+  animation: tabIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn,
+.task-card,
+.card,
+.cal-day,
+.model-opt {
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.intel-metric {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.intel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-family: "JetBrains Mono", monospace;
+}
+
+.intel-val {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tab-pane {
+    animation: none;
+  }
+  .btn,
+  .task-card,
+  .card,
+  .cal-day,
+  .model-opt,
   .nav-item,
   .nav-item i {
-    transition: none;
-  }
-  .nav-item:hover,
-  .nav-item:hover i,
-  .nav-item.active i {
-    transform: none;
+    transition: none !important;
   }
 }
 
