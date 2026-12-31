@@ -381,7 +381,7 @@ export default function App() {
   const todayStr = nowDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const upperDateTime = `${todayStr} · ${fmtTime(nowMinutes())}`.toUpperCase();
 
-  const shellClass = `shell${showLeft ? "" : " no-left"}${showRight ? "" : " no-right"}`;
+  const shellClass = `shell${showLeft ? "" : " no-left"}${showRight ? "" : " no-right"}${activeTab === "settings" ? " wide-pad" : ""}`;
 
   return (
     <div className={shellClass}>
@@ -984,7 +984,8 @@ export default function App() {
           </div>
         </main>
 
-        {/* Bottom Bar: Centered AI Composer */}
+        {/* Bottom Bar: Centered AI Composer (shown on Today's Plan) */}
+        {activeTab === "plan" && (
         <div className="bottom-bar" style={{ justifyContent: "center" }}>
           <form ref={composerRef} className="composer-wrap" onSubmit={handleChatSubmit}>
             {showModelMenu && (
@@ -1104,6 +1105,7 @@ export default function App() {
             </div>
           </form>
         </div>
+        )}
       </div>
 
       {/* Right Panel: Behavioral Monitoring & Intelligence (hidden in Settings) */}

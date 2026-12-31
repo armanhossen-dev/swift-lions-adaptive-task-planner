@@ -634,7 +634,16 @@ body.theme-light .nav-item.active i {
 }
 
 .main.wide {
-  max-width: 1080px;
+  max-width: none;
+  padding: 28px 36px 80px;
+}
+
+.shell.wide-pad {
+  padding-left: 248px;
+}
+
+.shell.no-left.wide-pad {
+  padding-left: 54px;
 }
 
 .settings-grid.landscape {
