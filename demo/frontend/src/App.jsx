@@ -33,6 +33,24 @@ function minToHHMM(min) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
+function minToDurationHHMM(min) {
+  const safe = Math.max(10, Math.min(360, Number(min) || 45));
+  const h = Math.floor(safe / 60);
+  const m = safe % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function parseDurationHHMM(str) {
+  const s = String(str || "").trim();
+  if (s.includes(":")) {
+    const [hStr, mStr] = s.split(":");
+    const total = (parseInt(hStr, 10) || 0) * 60 + (parseInt(mStr, 10) || 0);
+    return Math.max(10, Math.min(360, total));
+  }
+  const mins = parseInt(s, 10);
+  return Number.isFinite(mins) ? Math.max(10, Math.min(360, mins)) : 45;
+}
+
 const PRIORITY_LABELS = { 1: "High", 2: "Medium", 3: "Low" };
 const STATUS_LABELS = { done: "Done", moved: "Moved", interrupted: "Interrupted", queued: "In progress" };
 
@@ -153,8 +171,11 @@ export default function App() {
   const [nlText, setNlText] = useState("");
   const [showOptions, setShowOptions] = useState(false);
   const [startTime, setStartTime] = useState(nowHHMM);
-  const [endTime, setEndTime] = useState("23:59");
+  const [endTime, setEndTime] = useState(() => minToHHMM(Math.min(23 * 60 + 59, nowMinutes() + 45)));
+  const [customStartTime, setCustomStartTime] = useState(false);
+  const [customEndTime, setCustomEndTime] = useState(false);
   const [estimatedMin, setEstimatedMin] = useState(45);
+  const [durationText, setDurationText] = useState("00:45");
   const [priority, setPriority] = useState(1);
   const [category, setCategory] = useState("coding");
   const [chatReply, setChatReply] = useState("");
@@ -248,20 +269,27 @@ export default function App() {
   }, [startTime, endTime]);
 
   async function handleChatSubmit(e) {
-    e.preventDefault();
+    if (e) e.preventDefault();
     if (!nlText.trim()) return;
+    const durMin = parseDurationHHMM(durationText);
+    const liveStartMin = customStartTime ? parseTimeToMin(startTime) : nowMinutes();
+    const rawEndMin = parseTimeToMin(endTime);
+    const liveEndMin = customEndTime && rawEndMin > liveStartMin
+      ? rawEndMin
+      : Math.min(23 * 60 + 59, liveStartMin + durMin);
+
     const payload = {
-      text: nlText,
+      text: nlText.trim(),
       model: ollamaModel,
+      start_time_min: liveStartMin,
+      end_time_min: liveEndMin,
       ...(showOptions
         ? {
             category,
             priority: Number(priority),
-            estimated_min: Number(estimatedMin),
-            start_time_min: parseTimeToMin(startTime),
-            end_time_min: parseTimeToMin(endTime),
+            estimated_min: durMin,
           }
-        : { end_time_min: parseTimeToMin(endTime) }),
+        : {}),
     };
 
     const res = await fetch(`${API_URL}/tasks/parse`, {
@@ -271,8 +299,13 @@ export default function App() {
     });
     const data = await res.json();
     setNlText("");
+    setCustomStartTime(false);
+    setCustomEndTime(false);
+    const nextNow = nowMinutes();
+    setStartTime(minToHHMM(nextNow));
+    setEndTime(minToHHMM(Math.min(23 * 60 + 59, nextNow + durMin)));
     setChatReply(
-      `Scheduled "${data.task.title}" (${PRIORITY_LABELS[data.task.priority]}, ${data.task.category}, Est ${data.task.estimated_min}m) and re-solved timeline.`
+      `Scheduled "${data.task.title}" (${PRIORITY_LABELS[data.task.priority]}, ${data.task.category}, Est ${minToDurationHHMM(data.task.estimated_min)}) and re-solved timeline.`
     );
     await refresh();
   }
@@ -1239,13 +1272,66 @@ export default function App() {
               )}
               {showOptions && (
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-                  <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "Start", value: startTime, onChange: setStartTime })}>
+                  <button
+                    type="button"
+                    className="btn"
+                    style={{ padding: "4px 8px" }}
+                    onClick={() =>
+                      setClockTarget({
+                        label: "Start",
+                        value: startTime,
+                        onChange: (val) => {
+                          setStartTime(val);
+                          setCustomStartTime(true);
+                          const sMin = parseTimeToMin(val);
+                          if (!customEndTime || parseTimeToMin(endTime) <= sMin) {
+                            setEndTime(minToHHMM(Math.min(23 * 60 + 59, sMin + Number(estimatedMin))));
+                          }
+                        },
+                      })
+                    }
+                  >
                     From: {fmtTime(parseTimeToMin(startTime))}
                   </button>
-                  <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "End", value: endTime, onChange: setEndTime })}>
+                  <button
+                    type="button"
+                    className="btn"
+                    style={{ padding: "4px 8px" }}
+                    onClick={() =>
+                      setClockTarget({
+                        label: "End",
+                        value: endTime,
+                        onChange: (val) => {
+                          setEndTime(val);
+                          setCustomEndTime(true);
+                          const diff = parseTimeToMin(val) - parseTimeToMin(startTime);
+                          if (diff >= 10 && diff <= 360) {
+                            setEstimatedMin(diff);
+                            setDurationText(minToDurationHHMM(diff));
+                          }
+                        },
+                      })
+                    }
+                  >
                     To: {fmtTime(parseTimeToMin(endTime))}
                   </button>
-                  <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 62, flex: "none", padding: "4px 6px" }} value={estimatedMin} onChange={(e) => setEstimatedMin(e.target.value)} title="Minutes" />
+                  <input
+                    type="text"
+                    className="task-input mono"
+                    style={{ width: 68, flex: "none", padding: "4px 6px", textAlign: "center" }}
+                    value={durationText}
+                    onChange={(e) => setDurationText(e.target.value)}
+                    onBlur={() => {
+                      const mins = parseDurationHHMM(durationText);
+                      setEstimatedMin(mins);
+                      setDurationText(minToDurationHHMM(mins));
+                      if (!customEndTime) {
+                        setEndTime(minToHHMM(Math.min(23 * 60 + 59, parseTimeToMin(startTime) + mins)));
+                      }
+                    }}
+                    title="Duration (HH:MM)"
+                    placeholder="HH:MM"
+                  />
                   <select className="task-input" style={{ width: 100, flex: "none", padding: "4px 6px" }} value={priority} onChange={(e) => setPriority(e.target.value)}>
                     <option value={1}>High (1)</option>
                     <option value={2}>Medium (2)</option>
@@ -1260,15 +1346,41 @@ export default function App() {
                   </select>
                 </div>
               )}
-              <input
+              <textarea
+                rows={1}
                 className="composer-input"
+                style={{ resize: "none", overflowY: "auto", maxHeight: 110, fontFamily: "inherit" }}
                 value={nlText}
                 onChange={(e) => setNlText(e.target.value)}
-                placeholder="Describe a task... e.g., OS study 45m by 11pm"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    handleChatSubmit(e);
+                  }
+                }}
+                placeholder="Describe a task... (Enter to add, Shift+Enter for new line)"
               />
               <div className="composer-toolbar">
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <button type="button" className="btn" style={{ padding: "5px 8px" }} onClick={() => setShowOptions((v) => !v)} title="Time & Rating options">
+                  <button
+                    type="button"
+                    className="btn"
+                    style={{ padding: "5px 8px" }}
+                    onClick={() => {
+                      setShowOptions((v) => {
+                        const next = !v;
+                        if (next && !customStartTime) {
+                          const nowM = nowMinutes();
+                          setStartTime(minToHHMM(nowM));
+                          if (!customEndTime) {
+                            setEndTime(minToHHMM(Math.min(23 * 60 + 59, nowM + Number(estimatedMin))));
+                          }
+                        }
+                        return next;
+                      });
+                    }}
+                    title="Time & Rating options"
+                  >
                     <i className={`bx ${showOptions ? "bx-minus" : "bx-plus"}`} />
                   </button>
                   <div className="seg-pill">
