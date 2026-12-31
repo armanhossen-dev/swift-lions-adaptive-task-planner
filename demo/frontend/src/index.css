@@ -110,46 +110,94 @@ body {
   align-items: center;
   gap: 10px;
   text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
-  border-left: 3px solid transparent;
+  background: #141417;
+  border: 1px solid #232328;
   cursor: pointer;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  padding: 10px 16px;
+  border-radius: 999px;
   font-family: "Hanken Grotesk", "Inter", system-ui, sans-serif;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 500;
   letter-spacing: -0.01em;
-  color: var(--text-secondary);
-  margin-bottom: 4px;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  color: #e4e4e7;
+  margin-bottom: 8px;
+  transition:
+    background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-item i {
-  font-size: 1.1rem;
-  color: var(--text-muted);
-  transition: color 0.15s;
+  font-size: 1.12rem;
+  color: #a1a1aa;
+  display: inline-block;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-item:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
+  background: #1e1e23;
+  border-color: #34343c;
+  color: #ffffff;
+  transform: translateX(3px);
 }
 
 .nav-item:hover i {
-  color: var(--text-primary);
+  color: #ffffff;
+  transform: scale(1.18) rotate(-8deg);
 }
 
 .nav-item.active {
-  background: var(--accent-subtle);
-  border-color: rgba(91, 91, 240, 0.28);
-  border-left-color: var(--accent-default);
-  color: var(--text-primary);
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #09090b;
   font-weight: 600;
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.12);
 }
 
 .nav-item.active i {
-  color: var(--accent-default);
+  color: #09090b;
+  transform: scale(1.12);
+}
+
+body.theme-light .nav-item {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #334155;
+}
+
+body.theme-light .nav-item i {
+  color: #64748b;
+}
+
+body.theme-light .nav-item:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+body.theme-light .nav-item.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+}
+
+body.theme-light .nav-item.active i {
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item,
+  .nav-item i {
+    transition: none;
+  }
+  .nav-item:hover,
+  .nav-item:hover i,
+  .nav-item.active i {
+    transform: none;
+  }
 }
 
 .settings-grid {
