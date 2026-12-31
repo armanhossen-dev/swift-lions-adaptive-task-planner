@@ -226,6 +226,66 @@ body.theme-light .nav-item.active i {
   margin-top: 2px;
 }
 
+/* Calendar Grid */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.cal-head {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding-bottom: 6px;
+}
+
+.cal-day {
+  min-height: 76px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.cal-day:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+
+.cal-day.selected {
+  border-color: var(--accent-default);
+  background: var(--accent-subtle);
+}
+
+.cal-day.muted {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.cal-dot-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.cal-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.66rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-default);
+  color: #ffffff;
+}
+
 .sidebar-stats {
   background: var(--bg-elevated);
   border: 1px solid var(--border-default);

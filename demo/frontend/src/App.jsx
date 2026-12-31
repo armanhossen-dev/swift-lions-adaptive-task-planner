@@ -66,6 +66,13 @@ export default function App() {
   const [editDraft, setEditDraft] = useState(null);
   const [banner, setBanner] = useState("");
 
+  // Calendar state
+  const [calMonth, setCalMonth] = useState(() => {
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
+
   async function refresh() {
     try {
       const startMin = Math.max(nowMinutes(), parseTimeToMin(startTime));
@@ -219,6 +226,9 @@ export default function App() {
           <button type="button" className={`nav-item ${activeTab === "plan" ? "active" : ""}`} onClick={() => setActiveTab("plan")}>
             <i className="bx bx-calendar-check" /><span>Today&apos;s Plan</span>
           </button>
+          <button type="button" className={`nav-item ${activeTab === "calendar" ? "active" : ""}`} onClick={() => setActiveTab("calendar")}>
+            <i className="bx bx-calendar" /><span>Calendar</span>
+          </button>
           <button type="button" className={`nav-item ${activeTab === "history" ? "active" : ""}`} onClick={() => setActiveTab("history")}>
             <i className="bx bx-history" /><span>Task History</span>
           </button>
@@ -275,7 +285,10 @@ export default function App() {
                     <span>AI Planner ready — describe a task in plain text to auto-assign time, serial order &amp; reschedule.</span>
                   </p>
                 </div>
-                <span className="date-pill">{todayStr}</span>
+                <button type="button" className="date-pill" style={{ cursor: "pointer" }} onClick={() => setActiveTab("calendar")}>
+                  <i className="bx bx-calendar" style={{ marginRight: 6 }} />
+                  {todayStr}
+                </button>
               </div>
 
               {banner && <div className="alert">{banner}</div>}
@@ -366,6 +379,87 @@ export default function App() {
               </div>
             </>
           )}
+
+          {activeTab === "calendar" && (() => {
+            const year = calMonth.getFullYear();
+            const month = calMonth.getMonth();
+            const firstWeekday = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+            const cells = [];
+            for (let i = 0; i < firstWeekday; i++) cells.push(null);
+            for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+            const monthLabel = calMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+
+            return (
+              <>
+                <div className="main-header">
+                  <div>
+                    <h1 style={{ fontSize: "1.6rem", fontWeight: 700 }}>Calendar</h1>
+                    <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>Monthly overview &amp; daily time slots.</p>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                    <button type="button" className="btn" onClick={() => setCalMonth(new Date(year, month - 1, 1))}>
+                      <i className="bx bx-chevron-left" />
+                    </button>
+                    <span className="date-pill">{monthLabel}</span>
+                    <button type="button" className="btn" onClick={() => setCalMonth(new Date(year, month + 1, 1))}>
+                      <i className="bx bx-chevron-right" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="card" style={{ marginBottom: 16 }}>
+                  <div className="cal-grid">
+                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
+                      <div key={d} className="cal-head">{d}</div>
+                    ))}
+                    {cells.map((day, i) => {
+                      if (!day) return <div key={`e-${i}`} className="cal-day muted" />;
+                      const isToday = isCurrentMonth && day === today.getDate();
+                      const isSel = day === selectedDay;
+                      return (
+                        <button
+                          key={day}
+                          type="button"
+                          className={`cal-day ${isSel ? "selected" : ""}`}
+                          onClick={() => setSelectedDay(day)}
+                        >
+                          <span className="mono" style={{ fontSize: "0.8rem", fontWeight: isToday ? 700 : 500, color: isToday ? "var(--accent-default)" : undefined }}>
+                            {day}
+                          </span>
+                          {isToday && tasks.length > 0 && (
+                            <div className="cal-dot-row">
+                              <span className="cal-badge">{tasks.length} tasks</span>
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="card">
+                  <div style={{ fontWeight: 600, fontSize: "0.92rem", marginBottom: 10 }}>
+                    Schedule for {calMonth.toLocaleDateString("en-US", { month: "short" })} {selectedDay}, {year}
+                  </div>
+                  {isCurrentMonth && selectedDay === today.getDate() && tasks.length > 0 ? (
+                    <div className="timeline">
+                      {tasks.map((t) => (
+                        <div key={t.task_id} className="stat-row" style={{ padding: "8px 10px", borderRadius: 8, background: "var(--bg-elevated)" }}>
+                          <span>{t.status === "done" ? "✓ " : ""}{t.title}</span>
+                          <span className="mono">{fmtTime(t.start_min)} – {fmtTime(t.end_min)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p style={{ color: "var(--text-muted)", fontSize: "0.86rem" }}>No tasks scheduled on this date yet.</p>
+                  )}
+                </div>
+              </>
+            );
+          })()}
 
           {activeTab === "history" && (
             <>
