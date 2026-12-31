@@ -286,6 +286,141 @@ body.theme-light .nav-item.active i {
   color: #ffffff;
 }
 
+/* Google Clock Alarm-Style Radial Time Picker */
+.clock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.clock-modal {
+  width: 310px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.clock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.clock-digits {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.clock-seg {
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+}
+
+.clock-seg.active {
+  background: var(--accent-subtle);
+  border-color: var(--accent-default);
+  color: var(--text-primary);
+}
+
+.ampm-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ampm-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ampm-btn.active {
+  background: var(--accent-default);
+  border-color: var(--accent-default);
+  color: #ffffff;
+}
+
+.clock-dial {
+  position: relative;
+  width: 230px;
+  height: 230px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+}
+
+.clock-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-default);
+  transform: translate(-50%, -50%);
+}
+
+.clock-hand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 84px;
+  background: var(--accent-default);
+  transform-origin: bottom center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.clock-num {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.clock-num:hover {
+  background: rgba(91, 91, 240, 0.22);
+}
+
+.clock-num.active {
+  background: var(--accent-default);
+  color: #ffffff;
+}
+
 .sidebar-stats {
   background: var(--bg-elevated);
   border: 1px solid var(--border-default);

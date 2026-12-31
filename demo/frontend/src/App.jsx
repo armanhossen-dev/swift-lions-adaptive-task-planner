@@ -36,6 +36,90 @@ function minToHHMM(min) {
 const PRIORITY_LABELS = { 1: "High", 2: "Medium", 3: "Low" };
 const STATUS_LABELS = { done: "Done", moved: "Moved", interrupted: "Interrupted", queued: "In progress" };
 
+function ClockPicker({ label, value, onConfirm, onClose }) {
+  const [h24, mInit] = (value || "22:00").split(":").map(Number);
+  const [mode, setMode] = useState("hour"); // hour | minute
+  const [ampm, setAmpm] = useState((h24 || 0) >= 12 ? "PM" : "AM");
+  const [hour12, setHour12] = useState(() => {
+    const h = (h24 || 0) % 12;
+    return h === 0 ? 12 : h;
+  });
+  const [minute, setMinute] = useState(() => Math.round((mInit || 0) / 5) * 5 % 60);
+
+  const items = mode === "hour"
+    ? [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+
+  const activeVal = mode === "hour" ? hour12 : minute;
+  const activeIdx = items.indexOf(activeVal);
+  const angleDeg = (activeIdx >= 0 ? activeIdx : 0) * 30;
+
+  function confirmTime() {
+    let h = hour12 % 12;
+    if (ampm === "PM") h += 12;
+    onConfirm(`${String(h).padStart(2, "0")}:${String(minute).padStart(2, "0")}`);
+  }
+
+  return (
+    <div className="clock-overlay" onClick={onClose}>
+      <div className="clock-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Select ${label}`}>
+        <div className="mono" style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginBottom: 10 }}>
+          SELECT {label.toUpperCase()} TIME
+        </div>
+        <div className="clock-header">
+          <div className="clock-digits">
+            <button type="button" className={`clock-seg ${mode === "hour" ? "active" : ""}`} onClick={() => setMode("hour")}>
+              {String(hour12).padStart(2, "0")}
+            </button>
+            <span>:</span>
+            <button type="button" className={`clock-seg ${mode === "minute" ? "active" : ""}`} onClick={() => setMode("minute")}>
+              {String(minute).padStart(2, "0")}
+            </button>
+          </div>
+          <div className="ampm-col">
+            <button type="button" className={`ampm-btn ${ampm === "AM" ? "active" : ""}`} onClick={() => setAmpm("AM")}>AM</button>
+            <button type="button" className={`ampm-btn ${ampm === "PM" ? "active" : ""}`} onClick={() => setAmpm("PM")}>PM</button>
+          </div>
+        </div>
+
+        <div className="clock-dial">
+          <div className="clock-hand" style={{ transform: `translate(-50%, -100%) rotate(${angleDeg}deg)` }} />
+          <div className="clock-center" />
+          {items.map((val, idx) => {
+            const rad = ((idx * 30 - 90) * Math.PI) / 180;
+            const r = 88;
+            const x = 115 + r * Math.cos(rad);
+            const y = 115 + r * Math.sin(rad);
+            return (
+              <button
+                key={val}
+                type="button"
+                className={`clock-num ${val === activeVal ? "active" : ""}`}
+                style={{ left: `${x}px`, top: `${y}px` }}
+                onClick={() => {
+                  if (mode === "hour") {
+                    setHour12(val);
+                    setMode("minute");
+                  } else {
+                    setMinute(val);
+                  }
+                }}
+              >
+                {mode === "minute" ? String(val).padStart(2, "0") : val}
+              </button>
+            );
+          })}
+        </div>
+
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+          <button type="button" className="btn" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn btn-primary" onClick={confirmTime}>OK</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState("plan");
   const [lightMode, setLightMode] = useState(false);
@@ -72,6 +156,9 @@ export default function App() {
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
   const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
+
+  // Google Clock radial picker target: { label, value, onChange }
+  const [clockTarget, setClockTarget] = useState(null);
 
   async function refresh() {
     try {
@@ -664,10 +751,16 @@ export default function App() {
           {showOptions && (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
               <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
-                From <input type="time" className="task-input" style={{ width: 102, flex: "none", padding: "4px 6px" }} value={startTime} onChange={(e) => setStartTime(e.target.value)} />
+                From
+                <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "Start", value: startTime, onChange: setStartTime })}>
+                  {fmtTime(parseTimeToMin(startTime))}
+                </button>
               </label>
               <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
-                To <input type="time" className="task-input" style={{ width: 102, flex: "none", padding: "4px 6px" }} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+                To
+                <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "End", value: endTime, onChange: setEndTime })}>
+                  {fmtTime(parseTimeToMin(endTime))}
+                </button>
               </label>
               <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
                 Min <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 62, flex: "none", padding: "4px 6px" }} value={estimatedMin} onChange={(e) => setEstimatedMin(e.target.value)} />
@@ -753,6 +846,18 @@ export default function App() {
           </div>
         )}
       </aside>
+
+      {clockTarget && (
+        <ClockPicker
+          label={clockTarget.label}
+          value={clockTarget.value}
+          onConfirm={(val) => {
+            clockTarget.onChange(val);
+            setClockTarget(null);
+          }}
+          onClose={() => setClockTarget(null)}
+        />
+      )}
     </div>
   );
 }
