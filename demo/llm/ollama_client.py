@@ -126,7 +126,13 @@ def get_pull_progress(model: str | None = None) -> Dict[str, Any]:
 
 
 def _call_ollama(prompt: str, model: str = "nemotron-mini", timeout_sec: float = 12.0) -> str | None:
-    payload = json.dumps({"model": model, "prompt": prompt, "stream": False}).encode("utf-8")
+    payload = json.dumps({
+        "model": model,
+        "prompt": prompt,
+        "stream": False,
+        "keep_alive": "15m",
+        "options": {"num_predict": 90, "temperature": 0.1},
+    }).encode("utf-8")
     req = urllib.request.Request(
         "http://localhost:11434/api/generate",
         data=payload,

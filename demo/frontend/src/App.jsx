@@ -305,8 +305,11 @@ export default function App() {
 
   async function handleChatSubmit(e) {
     if (e) e.preventDefault();
-    if (isSubmitting || !nlText.trim()) return;
+    const textToSubmit = nlText.trim();
+    if (isSubmitting || !textToSubmit) return;
     setIsSubmitting(true);
+    setNlText("");
+    setChatReply(`Analyzing "${textToSubmit}" with ${ollamaModel}...`);
     try {
       const durMin = parseDurationHHMM(durationText);
       const liveStartMin = customStartTime ? parseTimeToMin(startTime) : nowMinutes();
@@ -316,7 +319,7 @@ export default function App() {
         : Math.min(23 * 60 + 59, liveStartMin + durMin);
 
       const payload = {
-        text: nlText.trim(),
+        text: textToSubmit,
         model: ollamaModel,
         start_time_min: liveStartMin,
         end_time_min: liveEndMin,
@@ -335,7 +338,6 @@ export default function App() {
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      setNlText("");
       setCustomStartTime(false);
       setCustomEndTime(false);
       const nextNow = nowMinutes();
@@ -346,6 +348,9 @@ export default function App() {
       );
       setActiveTab("plan");
       await refresh(liveStartMin, 23 * 60 + 59);
+    } catch {
+      setNlText(textToSubmit);
+      setChatReply("Failed to reach backend — check FastAPI on port 8000.");
     } finally {
       setIsSubmitting(false);
     }
@@ -1444,8 +1449,8 @@ export default function App() {
                     <span style={{ color: "var(--text-muted)" }}>{effortMode}</span>
                     <i className="bx bx-chevron-down" />
                   </button>
-                  <button className="btn btn-primary" type="submit" style={{ padding: "6px 12px" }}>
-                    <i className="bx bx-up-arrow-alt" style={{ fontSize: "1.05rem" }} />
+                  <button className="btn btn-primary" type="submit" disabled={isSubmitting} style={{ padding: "6px 12px" }}>
+                    <i className={`bx ${isSubmitting ? "bx-loader-alt bx-spin" : "bx-up-arrow-alt"}`} style={{ fontSize: "1.05rem" }} />
                   </button>
                 </div>
               </div>
