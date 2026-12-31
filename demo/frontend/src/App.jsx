@@ -62,7 +62,7 @@ function minToHHMM(min) {
 }
 
 function minToDurationHHMM(min) {
-  const safe = Math.max(10, Math.min(360, Number(min) || 45));
+  const safe = Math.max(1, Math.min(360, Number(min) || 45));
   const h = Math.floor(safe / 60);
   const m = safe % 60;
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
@@ -73,10 +73,10 @@ function parseDurationHHMM(str) {
   if (s.includes(":")) {
     const [hStr, mStr] = s.split(":");
     const total = (parseInt(hStr, 10) || 0) * 60 + (parseInt(mStr, 10) || 0);
-    return Math.max(10, Math.min(360, total));
+    return Math.max(1, Math.min(360, total));
   }
   const mins = parseInt(s, 10);
-  return Number.isFinite(mins) ? Math.max(10, Math.min(360, mins)) : 45;
+  return Number.isFinite(mins) ? Math.max(1, Math.min(360, mins)) : 45;
 }
 
 const PRIORITY_LABELS = { 1: "High", 2: "Medium", 3: "Low" };
@@ -198,6 +198,7 @@ export default function App() {
 
   // Bottom AI chat state
   const [nlText, setNlText] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const [startTime, setStartTime] = useState(nowHHMM);
   const [endTime, setEndTime] = useState(() => minToHHMM(Math.min(23 * 60 + 59, nowMinutes() + 45)));
@@ -304,45 +305,50 @@ export default function App() {
 
   async function handleChatSubmit(e) {
     if (e) e.preventDefault();
-    if (!nlText.trim()) return;
-    const durMin = parseDurationHHMM(durationText);
-    const liveStartMin = customStartTime ? parseTimeToMin(startTime) : nowMinutes();
-    const rawEndMin = parseTimeToMin(endTime);
-    const liveEndMin = customEndTime && rawEndMin > liveStartMin
-      ? rawEndMin
-      : Math.min(23 * 60 + 59, liveStartMin + durMin);
+    if (isSubmitting || !nlText.trim()) return;
+    setIsSubmitting(true);
+    try {
+      const durMin = parseDurationHHMM(durationText);
+      const liveStartMin = customStartTime ? parseTimeToMin(startTime) : nowMinutes();
+      const rawEndMin = parseTimeToMin(endTime);
+      const liveEndMin = customEndTime && rawEndMin > liveStartMin
+        ? rawEndMin
+        : Math.min(23 * 60 + 59, liveStartMin + durMin);
 
-    const payload = {
-      text: nlText.trim(),
-      model: ollamaModel,
-      start_time_min: liveStartMin,
-      end_time_min: liveEndMin,
-      ...(showOptions
-        ? {
-            category,
-            priority: Number(priority),
-            estimated_min: durMin,
-          }
-        : {}),
-    };
+      const payload = {
+        text: nlText.trim(),
+        model: ollamaModel,
+        start_time_min: liveStartMin,
+        end_time_min: liveEndMin,
+        ...(showOptions
+          ? {
+              category,
+              priority: Number(priority),
+              estimated_min: durMin,
+            }
+          : {}),
+      };
 
-    const res = await fetch(`${API_URL}/tasks/parse`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = await res.json();
-    setNlText("");
-    setCustomStartTime(false);
-    setCustomEndTime(false);
-    const nextNow = nowMinutes();
-    setStartTime(minToHHMM(nextNow));
-    setEndTime(minToHHMM(Math.min(23 * 60 + 59, nextNow + durMin)));
-    setChatReply(
-      `Scheduled "${data.task.title}" (${PRIORITY_LABELS[data.task.priority]}, ${data.task.category}, Est ${minToDurationHHMM(data.task.estimated_min)}) and re-solved timeline.`
-    );
-    setActiveTab("plan");
-    await refresh(liveStartMin, 23 * 60 + 59);
+      const res = await fetch(`${API_URL}/tasks/parse`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      setNlText("");
+      setCustomStartTime(false);
+      setCustomEndTime(false);
+      const nextNow = nowMinutes();
+      setStartTime(minToHHMM(nextNow));
+      setEndTime(minToHHMM(Math.min(23 * 60 + 59, nextNow + durMin)));
+      setChatReply(
+        `Scheduled "${data.task.title}" (${PRIORITY_LABELS[data.task.priority]}, ${data.task.category}, Est ${minToDurationHHMM(data.task.estimated_min)}) and re-solved timeline.`
+      );
+      setActiveTab("plan");
+      await refresh(liveStartMin, 23 * 60 + 59);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   async function handleCheckin(taskId, action) {

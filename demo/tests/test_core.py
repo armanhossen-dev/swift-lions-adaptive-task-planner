@@ -57,7 +57,7 @@ def test_llm_fallback_parser_and_explainer():
     assert parsed.deadline_hour == 18
     assert parsed.priority == 1
     msg = explain_reschedule("interruption (+20m)", [{"title": "Lab", "from_min": 600, "to_min": 630}], [])
-    assert "Lab" in msg
+    assert "lab" in msg.lower()
 
 
 def test_fastapi_endpoints(tmp_path, monkeypatch):

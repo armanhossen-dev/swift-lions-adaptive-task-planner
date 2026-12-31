@@ -17,9 +17,9 @@ from simulator.user_simulator import CATEGORIES
 
 class ParsedTask(BaseModel):
     title: str = Field(..., min_length=1)
-    category: str = "coding"
+    category: str = "admin"
     priority: int = Field(default=2, ge=1, le=3)
-    estimated_min: int = Field(default=45, ge=10, le=360)
+    estimated_min: int = Field(default=45, ge=1, le=360)
     deadline_hour: int = Field(default=23, ge=9, le=23)
 
 
@@ -125,7 +125,7 @@ def get_pull_progress(model: str | None = None) -> Dict[str, Any]:
     return _pull_progress
 
 
-def _call_ollama(prompt: str, model: str = "nemotron-mini", timeout_sec: float = 3.0) -> str | None:
+def _call_ollama(prompt: str, model: str = "nemotron-mini", timeout_sec: float = 12.0) -> str | None:
     payload = json.dumps({"model": model, "prompt": prompt, "stream": False}).encode("utf-8")
     req = urllib.request.Request(
         "http://localhost:11434/api/generate",
@@ -162,15 +162,19 @@ def parse_natural_task(text: str, model: str = "nemotron-mini") -> ParsedTask:
 
     # Deterministic fallback parser
     lower = text.lower()
-    category = "coding"
+    category = "admin"
     for cat in CATEGORIES:
         if cat in lower:
             category = cat
             break
-    if "read" in lower or "paper" in lower:
+    if any(k in lower for k in ("code", "bug", "api", "script", "python", "react", "study", "os")):
+        category = "coding"
+    elif any(k in lower for k in ("read", "paper", "book", "article")):
         category = "reading"
-    elif "write" in lower or "report" in lower or "essay" in lower:
+    elif any(k in lower for k in ("write", "report", "essay", "thesis", "doc")):
         category = "writing"
+    elif any(k in lower for k in ("lab", "experiment", "test")):
+        category = "lab"
 
     priority = 1 if any(k in lower for k in ("urgent", "asap", "high", "exam", "final")) else 2
     dur_match = re.search(r"(\d+)\s*(?:m|min|mins|minutes)\b", lower)
@@ -188,7 +192,7 @@ def parse_natural_task(text: str, model: str = "nemotron-mini") -> ParsedTask:
         title=text.strip()[:80] or "Untitled Task",
         category=category,
         priority=priority,
-        estimated_min=max(10, min(360, est)),
+        estimated_min=max(1, min(360, est)),
         deadline_hour=deadline_hr,
     )
 

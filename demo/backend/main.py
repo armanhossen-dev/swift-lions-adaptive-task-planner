@@ -77,7 +77,7 @@ class TaskCreate(BaseModel):
     title: str = Field(..., min_length=1)
     category: str = "coding"
     priority: int = Field(default=2, ge=1, le=3)
-    estimated_min: int = Field(default=45, ge=10, le=360)
+    estimated_min: int = Field(default=45, ge=1, le=360)
     earliest_start_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
     deadline_min: int = Field(default=23 * 60 + 59, ge=8 * 60, le=23 * 60 + 59)
 
@@ -86,7 +86,7 @@ class TaskUpdate(BaseModel):
     title: Optional[str] = Field(default=None, min_length=1)
     category: Optional[str] = None
     priority: Optional[int] = Field(default=None, ge=1, le=3)
-    estimated_min: Optional[int] = Field(default=None, ge=10, le=360)
+    estimated_min: Optional[int] = Field(default=None, ge=1, le=360)
     earliest_start_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
     deadline_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
     status: Optional[str] = None
@@ -97,7 +97,7 @@ class NaturalTaskInput(BaseModel):
     model: str = "nemotron-mini"
     category: Optional[str] = None
     priority: Optional[int] = Field(default=None, ge=1, le=3)
-    estimated_min: Optional[int] = Field(default=None, ge=10, le=360)
+    estimated_min: Optional[int] = Field(default=None, ge=1, le=360)
     start_time_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
     end_time_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
 
