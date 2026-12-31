@@ -16,7 +16,7 @@ from simulator.user_simulator import UserProfile, generate_user_history
 from models.predictors import BehaviorModel
 from scheduler.cp_sat_planner import AdaptivePlanner
 from scheduler.rescheduler import reschedule_remaining
-from llm.ollama_client import parse_natural_task, explain_reschedule, get_ollama_status, pull_ollama_model
+from llm.ollama_client import parse_natural_task, explain_reschedule, get_ollama_status, pull_ollama_model, get_pull_progress
 from backend.db import init_db, list_tasks, upsert_task, delete_task, log_event
 
 app = FastAPI(title="AdaptiveTask.ai API", version="0.1.0")
@@ -312,6 +312,11 @@ def models_status():
 @app.post("/models/pull")
 def models_pull(payload: ModelPullInput):
     return pull_ollama_model(payload.model)
+
+
+@app.get("/models/pull/status")
+def models_pull_status(model: Optional[str] = None):
+    return get_pull_progress(model)
 
 
 @app.get("/evaluation")

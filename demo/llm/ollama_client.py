@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import urllib.request
 from typing import List, Dict, Any
 from pydantic import BaseModel, Field
@@ -65,9 +66,11 @@ def get_ollama_status(timeout_sec: float = 1.5) -> Dict[str, Any]:
     }
 
 
-def pull_ollama_model(model: str) -> Dict[str, Any]:
-    """Trigger local Ollama to pull a model, or return manual command if offline."""
-    payload = json.dumps({"name": model, "stream": False}).encode("utf-8")
+_pull_progress: Dict[str, Dict[str, Any]] = {}
+
+
+def _run_pull_stream(model: str) -> None:
+    payload = json.dumps({"name": model, "stream": True}).encode("utf-8")
     req = urllib.request.Request(
         "http://localhost:11434/api/pull",
         data=payload,
@@ -75,15 +78,51 @@ def pull_ollama_model(model: str) -> Dict[str, Any]:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=2.0) as resp:
-            return {"started": True, "model": model, "status": resp.status}
+        with urllib.request.urlopen(req, timeout=600.0) as resp:
+            for raw_line in resp:
+                line = raw_line.decode("utf-8", errors="ignore").strip()
+                if not line:
+                    continue
+                chunk = json.loads(line)
+                status = str(chunk.get("status", "pulling"))
+                total = int(chunk.get("total") or 0)
+                completed = int(chunk.get("completed") or 0)
+                pct = int(round((completed / total) * 100)) if total > 0 else _pull_progress.get(model, {}).get("percent", 0)
+                if chunk.get("error"):
+                    _pull_progress[model] = {"state": "error", "percent": pct, "detail": str(chunk["error"])}
+                    return
+                _pull_progress[model] = {
+                    "state": "done" if status == "success" else "pulling",
+                    "percent": 100 if status == "success" else min(99, max(0, pct)),
+                    "detail": status,
+                }
+        if _pull_progress.get(model, {}).get("state") == "pulling":
+            _pull_progress[model] = {"state": "done", "percent": 100, "detail": "success"}
+    except Exception as exc:
+        _pull_progress[model] = {"state": "error", "percent": 0, "detail": str(exc)}
+
+
+def pull_ollama_model(model: str) -> Dict[str, Any]:
+    """Trigger local Ollama to pull a model with background streaming progress."""
+    try:
+        with urllib.request.urlopen("http://localhost:11434/api/tags", timeout=1.5):
+            pass
     except Exception:
-        return {
-            "started": False,
-            "model": model,
-            "command": f"ollama pull {model}",
-            "message": f"Ollama is not running. Start Ollama and run: ollama pull {model}",
-        }
+        msg = f"Ollama is not running. Start Ollama and run: ollama pull {model}"
+        _pull_progress[model] = {"state": "offline", "percent": 0, "detail": msg}
+        return {"started": False, "model": model, "command": f"ollama pull {model}", "message": msg}
+
+    if _pull_progress.get(model, {}).get("state") != "pulling":
+        _pull_progress[model] = {"state": "pulling", "percent": 0, "detail": "connecting..."}
+        threading.Thread(target=_run_pull_stream, args=(model,), daemon=True).start()
+
+    return {"started": True, "model": model, "status": "pulling"}
+
+
+def get_pull_progress(model: str | None = None) -> Dict[str, Any]:
+    if model:
+        return {"model": model, **_pull_progress.get(model, {"state": "idle", "percent": 0, "detail": ""})}
+    return _pull_progress
 
 
 def _call_ollama(prompt: str, model: str = "nemotron-mini", timeout_sec: float = 3.0) -> str | None:

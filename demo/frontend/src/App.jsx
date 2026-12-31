@@ -147,6 +147,7 @@ export default function App() {
   const [historyFilter, setHistoryFilter] = useState("all");
   const [interruptReason, setInterruptReason] = useState("social");
   const [replanSummary, setReplanSummary] = useState(null);
+  const [pullState, setPullState] = useState({});
 
   // Bottom AI chat state
   const [nlText, setNlText] = useState("");
@@ -392,6 +393,7 @@ export default function App() {
   }
 
   async function handleDownloadModel(modelId) {
+    setPullState((prev) => ({ ...prev, [modelId]: { state: "pulling", percent: 0, detail: "Connecting to Ollama..." } }));
     try {
       const res = await fetch(`${API_URL}/models/pull`, {
         method: "POST",
@@ -399,14 +401,33 @@ export default function App() {
         body: JSON.stringify({ model: modelId }),
       });
       const data = await res.json();
-      if (data.started) {
-        setBanner(`Downloading ${modelId} via Ollama...`);
-      } else {
+      if (!data.started) {
         if (navigator.clipboard) navigator.clipboard.writeText(`ollama pull ${modelId}`).catch(() => {});
-        setBanner(data.message || `Run: ollama pull ${modelId}`);
+        const msg = data.message || `Ollama offline — copied: ollama pull ${modelId}`;
+        setPullState((prev) => ({ ...prev, [modelId]: { state: "offline", percent: 0, detail: msg } }));
+        setBanner(msg);
+        return;
       }
+      const timer = setInterval(async () => {
+        try {
+          const sRes = await fetch(`${API_URL}/models/pull/status?model=${encodeURIComponent(modelId)}`);
+          const sData = await sRes.json();
+          setPullState((prev) => ({ ...prev, [modelId]: sData }));
+          if (sData.state === "done") {
+            clearInterval(timer);
+            const mRes = await fetch(`${API_URL}/models/status`).then((r) => r.json());
+            setOllamaStatus(mRes);
+            setOllamaModel(modelId);
+          } else if (sData.state === "error" || sData.state === "offline") {
+            clearInterval(timer);
+          }
+        } catch {
+          clearInterval(timer);
+        }
+      }, 800);
     } catch {
-      setBanner(`Run in terminal: ollama pull ${modelId}`);
+      const msg = `Backend unreachable. Run in terminal: ollama pull ${modelId}`;
+      setPullState((prev) => ({ ...prev, [modelId]: { state: "error", percent: 0, detail: msg } }));
     }
   }
 
@@ -948,17 +969,29 @@ export default function App() {
                   </div>
                   {TOP_MODELS.map((m) => {
                     const installed = isModelInstalled(m.id);
+                    const pull = pullState[m.id];
                     return (
-                      <div key={m.id} className="setting-row">
-                        <div>
+                      <div key={m.id} className="setting-row" style={{ alignItems: "flex-start" }}>
+                        <div style={{ flex: 1, paddingRight: 12 }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                             <strong>{m.label}</strong>
                             <span className="pill-tag">{m.tag}</span>
-                            <span className="pill-tag" style={{ color: installed ? "var(--success)" : "var(--warning)" }}>
-                              {installed ? "Downloaded" : "Not downloaded"}
+                            <span className="pill-tag" style={{ color: installed ? "var(--success)" : pull?.state === "pulling" ? "var(--accent-hover)" : "var(--warning)" }}>
+                              {installed ? "Downloaded" : pull?.state === "pulling" ? `Downloading ${pull.percent ?? 0}%` : "Not downloaded"}
                             </span>
                           </div>
                           <div className="setting-desc">{m.desc} · <code>ollama pull {m.id}</code></div>
+                          {pull?.state === "pulling" && (
+                            <div style={{ marginTop: 6 }}>
+                              <div className="bar-track" style={{ height: 5 }}>
+                                <div className="bar-fill" style={{ width: `${Math.max(6, pull.percent ?? 0)}%`, background: "var(--accent-default)" }} />
+                              </div>
+                              <div className="mono" style={{ fontSize: "0.7rem", color: "var(--text-muted)", marginTop: 3 }}>{pull.detail || "pulling..."}</div>
+                            </div>
+                          )}
+                          {(pull?.state === "offline" || pull?.state === "error") && (
+                            <div style={{ fontSize: "0.74rem", color: "var(--warning)", marginTop: 4 }}>{pull.detail}</div>
+                          )}
                         </div>
                         {installed ? (
                           <button
@@ -972,9 +1005,10 @@ export default function App() {
                           <button
                             type="button"
                             className="btn"
+                            disabled={pull?.state === "pulling"}
                             onClick={() => handleDownloadModel(m.id)}
                           >
-                            Download
+                            {pull?.state === "pulling" ? `${pull.percent ?? 0}%` : "Download"}
                           </button>
                         )}
                       </div>
@@ -1124,7 +1158,7 @@ export default function App() {
                         }
                       }}
                     >
-                      <div>
+                      <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 600, fontSize: "0.86rem", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
                           <span>{m.label}</span>
                           {installed && (
@@ -1134,6 +1168,14 @@ export default function App() {
                           )}
                         </div>
                         <div className="model-opt-sub">{m.desc}</div>
+                        {pullState[m.id]?.state === "pulling" && (
+                          <div className="bar-track" style={{ height: 4, marginTop: 4 }}>
+                            <div className="bar-fill" style={{ width: `${Math.max(6, pullState[m.id].percent ?? 0)}%`, background: "var(--accent-default)" }} />
+                          </div>
+                        )}
+                        {(pullState[m.id]?.state === "offline" || pullState[m.id]?.state === "error") && (
+                          <div style={{ fontSize: "0.7rem", color: "var(--warning)", marginTop: 3 }}>{pullState[m.id].detail}</div>
+                        )}
                       </div>
                       {installed ? (
                         ollamaModel === m.id && <i className="bx bx-check" style={{ color: "#60a5fa", fontSize: "1.1rem" }} />
@@ -1141,13 +1183,14 @@ export default function App() {
                         <button
                           type="button"
                           className="btn"
+                          disabled={pullState[m.id]?.state === "pulling"}
                           style={{ padding: "3px 8px", fontSize: "0.72rem" }}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleDownloadModel(m.id);
                           }}
                         >
-                          Download
+                          {pullState[m.id]?.state === "pulling" ? `${pullState[m.id].percent ?? 0}%` : "Download"}
                         </button>
                       )}
                     </div>
