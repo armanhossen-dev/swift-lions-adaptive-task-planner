@@ -912,7 +912,16 @@ export default function App() {
                       <strong>Compact Task Cards</strong>
                       <div className="setting-desc">Tighter vertical padding on timeline cards</div>
                     </div>
-                    <input type="checkbox" checked={compactCards} onChange={(e) => setCompactCards(e.target.checked)} />
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={compactCards}
+                      className={`toggle-btn ${compactCards ? "on" : ""}`}
+                      onClick={() => setCompactCards((v) => !v)}
+                    >
+                      <span className="toggle-knob" />
+                      <span>{compactCards ? "On" : "Off"}</span>
+                    </button>
                   </div>
                 </div>
 
@@ -1023,7 +1032,16 @@ export default function App() {
                       <strong>Use P80 Safety Buffer</strong>
                       <div className="setting-desc">Pad task durations using 80th-percentile quantile prediction</div>
                     </div>
-                    <input type="checkbox" checked={useP80Buffer} onChange={(e) => setUseP80Buffer(e.target.checked)} />
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={useP80Buffer}
+                      className={`toggle-btn ${useP80Buffer ? "on" : ""}`}
+                      onClick={() => setUseP80Buffer((v) => !v)}
+                    >
+                      <span className="toggle-knob" />
+                      <span>{useP80Buffer ? "On" : "Off"}</span>
+                    </button>
                   </div>
                   <div className="setting-row">
                     <div>

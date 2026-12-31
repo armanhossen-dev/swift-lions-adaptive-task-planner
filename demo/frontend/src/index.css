@@ -1033,3 +1033,38 @@ body.theme-light .seg-btn.active {
   justify-content: space-between;
   gap: 8px;
 }
+
+.toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, color 0.2s ease;
+}
+
+.toggle-btn .toggle-knob {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.toggle-btn.on {
+  background: var(--accent-default);
+  border-color: var(--accent-default);
+  color: #ffffff;
+}
+
+.toggle-btn.on .toggle-knob {
+  background: #ffffff;
+  transform: translateX(2px);
+}
