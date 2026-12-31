@@ -26,7 +26,20 @@ function nowHHMM() {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
+function minToHHMM(min) {
+  if (min == null) return "23:59";
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
 const PRIORITY_LABELS = { 1: "High (1)", 2: "Medium (2)", 3: "Low (3)" };
+const STATUS_LABELS = {
+  done: "Done",
+  moved: "Moved",
+  interrupted: "Interrupted",
+  queued: "Scheduled",
+};
 
 export default function App() {
   const [tasks, setTasks] = useState([]);
@@ -37,6 +50,8 @@ export default function App() {
   const [estimatedMin, setEstimatedMin] = useState(45);
   const [priority, setPriority] = useState(1);
   const [category, setCategory] = useState("coding");
+  const [editingId, setEditingId] = useState(null);
+  const [editDraft, setEditDraft] = useState(null);
   const [banner, setBanner] = useState("");
 
   async function refresh() {
@@ -96,6 +111,38 @@ export default function App() {
     });
     const data = await res.json();
     if (data.explanation) setBanner(data.explanation);
+    await refresh();
+  }
+
+  function startEdit(t) {
+    setEditingId(t.task_id);
+    setEditDraft({
+      title: t.title,
+      fromTime: minToHHMM(t.earliest_start_min ?? t.start_min),
+      toTime: minToHHMM(t.deadline_min),
+      estimatedMin: t.estimated_min,
+      priority: t.priority,
+      category: t.category,
+    });
+  }
+
+  async function saveEdit(taskId) {
+    if (!editDraft || !editDraft.title.trim()) return;
+    await fetch(`${API_URL}/tasks/${taskId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: editDraft.title.trim(),
+        earliest_start_min: parseTimeToMin(editDraft.fromTime),
+        deadline_min: parseTimeToMin(editDraft.toTime),
+        estimated_min: Number(editDraft.estimatedMin),
+        priority: Number(editDraft.priority),
+        category: editDraft.category,
+      }),
+    });
+    setEditingId(null);
+    setEditDraft(null);
+    setBanner("Task updated and schedule recalculated.");
     await refresh();
   }
 
@@ -178,18 +225,57 @@ export default function App() {
           )}
           {tasks.map((t) => (
             <div key={t.task_id} className={`task-card ${t.status === "done" ? "done" : ""}`}>
-              <div>
-                <div style={{ fontWeight: 600 }}>{t.title}</div>
-                <div className="mono" style={{ fontSize: "0.78rem", color: "var(--text-secondary)" }}>
-                  {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · Est {t.estimated_min}m → P80 {t.p80_min ?? t.planned_min}m · {PRIORITY_LABELS[t.priority] || "Medium"} · {t.category}
+              {editingId === t.task_id && editDraft ? (
+                <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
+                  <input
+                    className="task-input"
+                    value={editDraft.title}
+                    onChange={(e) => setEditDraft({ ...editDraft, title: e.target.value })}
+                  />
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                    <input type="time" className="task-input" style={{ width: 112, flex: "none", padding: "6px 8px" }} value={editDraft.fromTime} onChange={(e) => setEditDraft({ ...editDraft, fromTime: e.target.value })} />
+                    <input type="time" className="task-input" style={{ width: 112, flex: "none", padding: "6px 8px" }} value={editDraft.toTime} onChange={(e) => setEditDraft({ ...editDraft, toTime: e.target.value })} />
+                    <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 72, flex: "none", padding: "6px 8px" }} value={editDraft.estimatedMin} onChange={(e) => setEditDraft({ ...editDraft, estimatedMin: e.target.value })} />
+                    <select className="task-input" style={{ width: 118, flex: "none", padding: "6px 8px" }} value={editDraft.priority} onChange={(e) => setEditDraft({ ...editDraft, priority: e.target.value })}>
+                      <option value={1}>High (1)</option>
+                      <option value={2}>Medium (2)</option>
+                      <option value={3}>Low (3)</option>
+                    </select>
+                    <select className="task-input" style={{ width: 105, flex: "none", padding: "6px 8px" }} value={editDraft.category} onChange={(e) => setEditDraft({ ...editDraft, category: e.target.value })}>
+                      <option value="coding">coding</option>
+                      <option value="reading">reading</option>
+                      <option value="writing">writing</option>
+                      <option value="lab">lab</option>
+                      <option value="admin">admin</option>
+                    </select>
+                    <button className="btn btn-primary" type="button" onClick={() => saveEdit(t.task_id)}>Save</button>
+                    <button className="btn" type="button" onClick={() => setEditingId(null)}>Cancel</button>
+                  </div>
                 </div>
-              </div>
-              {t.status !== "done" && (
-                <div className="actions">
-                  <button className="btn" onClick={() => handleCheckin(t.task_id, "done")}>Done</button>
-                  <button className="btn" onClick={() => handleCheckin(t.task_id, "delay")}>+20m Delay</button>
-                  <button className="btn" onClick={() => handleCheckin(t.task_id, "interrupted")}>Interrupted</button>
-                </div>
+              ) : (
+                <>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontWeight: 600 }}>{t.status === "done" ? "✓ " : ""}{t.title}</span>
+                      <span className="mono" style={{ fontSize: "0.7rem", padding: "2px 8px", borderRadius: 999, background: "var(--bg-elevated)", border: "1px solid var(--border-default)", color: t.status === "done" ? "var(--success)" : "var(--text-secondary)" }}>
+                        {STATUS_LABELS[t.status] || "Scheduled"}
+                      </span>
+                    </div>
+                    <div className="mono" style={{ fontSize: "0.78rem", color: "var(--text-secondary)", marginTop: 4 }}>
+                      {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · Est {t.estimated_min}m → P80 {t.p80_min ?? t.planned_min}m · {PRIORITY_LABELS[t.priority] || "Medium"} · {t.category}
+                    </div>
+                  </div>
+                  <div className="actions">
+                    <button className="btn" type="button" onClick={() => startEdit(t)}>Edit</button>
+                    {t.status !== "done" && (
+                      <>
+                        <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "done")}>Done</button>
+                        <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "delay")}>+20m Delay</button>
+                        <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "interrupted")}>Interrupted</button>
+                      </>
+                    )}
+                  </div>
+                </>
               )}
             </div>
           ))}

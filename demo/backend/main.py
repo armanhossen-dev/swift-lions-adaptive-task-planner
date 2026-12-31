@@ -45,6 +45,16 @@ class TaskCreate(BaseModel):
     deadline_min: int = Field(default=23 * 60 + 59, ge=8 * 60, le=23 * 60 + 59)
 
 
+class TaskUpdate(BaseModel):
+    title: Optional[str] = Field(default=None, min_length=1)
+    category: Optional[str] = None
+    priority: Optional[int] = Field(default=None, ge=1, le=3)
+    estimated_min: Optional[int] = Field(default=None, ge=10, le=360)
+    earliest_start_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
+    deadline_min: Optional[int] = Field(default=None, ge=0, le=23 * 60 + 59)
+    status: Optional[str] = None
+
+
 class NaturalTaskInput(BaseModel):
     text: str = Field(..., min_length=1)
     category: Optional[str] = None
@@ -93,6 +103,20 @@ def create_task(payload: TaskCreate):
     }
     upsert_task(task)
     return {"task": task}
+
+
+@app.put("/tasks/{task_id}")
+def update_task(task_id: str, payload: TaskUpdate):
+    tasks = list_tasks()
+    target = next((t for t in tasks if t["task_id"] == task_id), None)
+    if not target:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    updates = payload.model_dump(exclude_none=True)
+    target.update(updates)
+    upsert_task(target)
+    log_event("edit", f"Updated '{target['title']}'")
+    return {"task": target}
 
 
 @app.post("/tasks/parse")
