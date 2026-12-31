@@ -918,13 +918,8 @@ export default function App() {
           )}
         </main>
 
-        {/* Bottom Bar: Sidebar toggle (left) + AI Chat Dock (center) + Insights toggle (right) */}
-        <div className="bottom-bar">
-          <button type="button" className="btn" onClick={() => setShowLeft((v) => !v)}>
-            <i className={`bx ${showLeft ? "bx-chevrons-left" : "bx-menu"}`} style={{ marginRight: 5 }} />
-            {showLeft ? "Hide Sidebar" : "Sidebar"}
-          </button>
-
+        {/* Bottom Bar: Centered AI Composer */}
+        <div className="bottom-bar" style={{ justifyContent: "center" }}>
           <form className="composer-wrap" onSubmit={handleChatSubmit}>
             {showModelMenu && (
               <div className="model-menu" role="menu">
@@ -1018,11 +1013,6 @@ export default function App() {
               </div>
             </div>
           </form>
-
-          <button type="button" className="btn" onClick={() => setShowRight((v) => !v)}>
-            <i className={`bx ${showRight ? "bx-chevrons-right" : "bx-layout"}`} style={{ marginRight: 5 }} />
-            {showRight ? "Hide Insights" : "Insights"}
-          </button>
         </div>
       </div>
 
