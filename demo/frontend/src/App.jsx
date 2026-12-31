@@ -38,6 +38,7 @@ const STATUS_LABELS = { done: "Done", moved: "Moved", interrupted: "Interrupted"
 
 export default function App() {
   const [activeTab, setActiveTab] = useState("plan");
+  const [lightMode, setLightMode] = useState(false);
   const [tasks, setTasks] = useState([]);
   const [insights, setInsights] = useState({ cold_start_w: 0, completion_rate: null, peak_window: "9:00 AM - 12:00 PM" });
   const [evalData, setEvalData] = useState(null);
@@ -79,6 +80,10 @@ export default function App() {
       setBanner("Backend offline — start FastAPI on port 8000 to run live scheduling.");
     }
   }
+
+  useEffect(() => {
+    document.body.classList.toggle("theme-light", lightMode);
+  }, [lightMode]);
 
   useEffect(() => {
     refresh();
@@ -206,9 +211,20 @@ export default function App() {
             <div className="stat-bar"><div className="stat-bar-fill" style={{ width: `${coldPct}%` }} /></div>
             <div className="stat-row"><span>Done / Remaining</span><strong className="mono">{doneCount} / {remainingCount}</strong></div>
           </div>
-          <div className="online-pill">
-            <span className="online-dot" />
-            <span>Planner online</span>
+          <div className="online-pill" style={{ justifyContent: "space-between" }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span className="online-dot" />
+              <span>Planner online</span>
+            </span>
+            <button
+              type="button"
+              className="btn"
+              style={{ padding: "3px 8px", fontSize: "0.72rem" }}
+              onClick={() => setLightMode((v) => !v)}
+              aria-label="Toggle light or dark theme"
+            >
+              {lightMode ? "Dark" : "Light"}
+            </button>
           </div>
         </div>
       </aside>

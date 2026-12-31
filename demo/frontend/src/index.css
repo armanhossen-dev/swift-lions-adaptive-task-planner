@@ -17,6 +17,33 @@
   --radius-md: 12px;
 }
 
+body.theme-light {
+  --bg-base: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-subtle: #eef2ff;
+}
+
+body.theme-light .chat-dock {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+}
+
+body.theme-light .peak-box {
+  background: rgba(238, 242, 255, 0.7);
+}
+
+body.theme-light .peak-label,
+body.theme-light .now-divider,
+body.theme-light .chat-reply {
+  color: var(--accent-default);
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
