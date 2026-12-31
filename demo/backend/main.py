@@ -185,7 +185,7 @@ def parse_task_endpoint(payload: NaturalTaskInput):
 
 
 @app.get("/schedule")
-def get_schedule(day_start_min: Optional[int] = None, day_end_min: int = 23 * 60 + 59):
+def get_schedule(day_start_min: Optional[int] = None, day_end_min: int = 23 * 60 + 59, use_p80_buffer: bool = False):
     tasks = list_tasks()
     done_tasks = [t for t in tasks if t["status"] == "done"]
     pending = [t for t in tasks if t["status"] != "done"]
@@ -197,7 +197,7 @@ def get_schedule(day_start_min: Optional[int] = None, day_end_min: int = 23 * 60
     max_done_end = max((t.get("end_min") or 0 for t in done_tasks), default=0)
     effective_start = max(base_start, max_done_end)
 
-    plan = _planner.plan(pending, day_start_min=effective_start, day_end_min=day_end_min)
+    plan = _planner.plan(pending, day_start_min=effective_start, day_end_min=day_end_min, use_p80_buffer=use_p80_buffer)
     for item in plan["scheduled"]:
         upsert_task(item)
 

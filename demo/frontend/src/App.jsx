@@ -216,7 +216,7 @@ export default function App() {
   // Settings & Customization state
   const [delayIncrement, setDelayIncrement] = useState(20);
   const [peakWindowLabel, setPeakWindowLabel] = useState("9:00 AM - 12:00 PM");
-  const [useP80Buffer, setUseP80Buffer] = useState(true);
+  const [useP80Buffer, setUseP80Buffer] = useState(false);
   const [coldStartK, setColdStartK] = useState(10);
   const [compactCards, setCompactCards] = useState(false);
   const [ollamaModel, setOllamaModel] = useState("nemotron-mini");
@@ -242,12 +242,13 @@ export default function App() {
   const [clockTarget, setClockTarget] = useState(null);
   const [calAddDay, setCalAddDay] = useState(null);
 
-  async function refresh(overrideStartMin = null, overrideEndMin = null) {
+  async function refresh(overrideStartMin = null, overrideEndMin = null, overrideBuffer = null) {
     try {
       const startMin = overrideStartMin ?? Math.max(nowMinutes(), parseTimeToMin(startTime));
       const endMin = overrideEndMin ?? 23 * 60 + 59;
+      const buf = overrideBuffer ?? useP80Buffer;
       const [schedRes, insRes, evalRes, modRes] = await Promise.all([
-        fetch(`${API_URL}/schedule?day_start_min=${startMin}&day_end_min=${endMin}`),
+        fetch(`${API_URL}/schedule?day_start_min=${startMin}&day_end_min=${endMin}&use_p80_buffer=${buf}`),
         fetch(`${API_URL}/insights`),
         fetch(`${API_URL}/evaluation`),
         fetch(`${API_URL}/models/status`),
@@ -771,7 +772,8 @@ export default function App() {
                                   })()}
                                 </div>
                                 <div className="mono" style={{ fontSize: "0.77rem", color: "var(--text-secondary)", marginTop: 4 }}>
-                                  {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · {t.estimated_min}m (P80 {Math.round(t.p80_min ?? t.planned_min)}m) · {t.category}
+                                  {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · {t.estimated_min}m
+                                  {t.planned_min && Math.round(t.planned_min) > t.estimated_min ? ` (${Math.round(t.planned_min)}m with AI buffer)` : ""} · {t.category}
                                 </div>
                               </div>
                               <div className="actions">
@@ -1150,15 +1152,19 @@ export default function App() {
                   <div className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: 8 }}>ML &amp; OLLAMA AGENT</div>
                   <div className="setting-row">
                     <div>
-                      <strong>Use P80 Safety Buffer</strong>
-                      <div className="setting-desc">Pad task durations using 80th-percentile quantile prediction</div>
+                      <strong>Extra Time Buffer (AI Safety Padding)</strong>
+                      <div className="setting-desc">Off = exact time you give (5m stays 5m). On = AI adds extra buffer (e.g. 5m → 9m) from delay history.</div>
                     </div>
                     <button
                       type="button"
                       role="switch"
                       aria-checked={useP80Buffer}
                       className={`toggle-btn ${useP80Buffer ? "on" : ""}`}
-                      onClick={() => setUseP80Buffer((v) => !v)}
+                      onClick={() => {
+                        const next = !useP80Buffer;
+                        setUseP80Buffer(next);
+                        refresh(null, null, next);
+                      }}
                     >
                       <span className="toggle-knob" />
                       <span>{useP80Buffer ? "On" : "Off"}</span>

@@ -38,7 +38,7 @@ class AdaptivePlanner:
                 priority=int(task.get("priority", 2)),
                 hour_of_day=max(8, day_start_min // 60),
             )
-            planned_dur = int(round(pred["p80_min"] if use_p80_buffer else pred["p50_min"]))
+            planned_dur = int(round(pred["p80_min"])) if use_p80_buffer else est
             planned_dur = max(1, min(planned_dur, day_end_min - day_start_min))
 
             task_start_lb = max(day_start_min, int(task.get("earliest_start_min") or day_start_min))
