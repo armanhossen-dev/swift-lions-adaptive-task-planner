@@ -44,6 +44,13 @@ const TOP_MODELS = [
   { id: "qwen2.5:7b", label: "Qwen 2.5 7B", tag: "High Accuracy", desc: "For 16 GB+ RAM machines needing deeper reasoning (~4.7 GB RAM)" },
 ];
 
+const EMPTY_PROMPTS = [
+  "No tasks added yet — describe one below.",
+  "Your schedule is clear. What's first today?",
+  "Ready when you are — type a task to begin.",
+  "Nothing queued yet. Shape your day below.",
+];
+
 function ClockPicker({ label, value, onConfirm, onClose }) {
   const [h24, mInit] = (value || "22:00").split(":").map(Number);
   const [mode, setMode] = useState("hour"); // hour | minute
@@ -159,6 +166,7 @@ export default function App() {
   const [effortMode, setEffortMode] = useState("Balanced");
   const [composerMode, setComposerMode] = useState("plan");
   const [showModelMenu, setShowModelMenu] = useState(false);
+  const [emptyPrompt] = useState(() => EMPTY_PROMPTS[Math.floor(Math.random() * EMPTY_PROMPTS.length)]);
 
   const [editingId, setEditingId] = useState(null);
   const [editDraft, setEditDraft] = useState(null);
@@ -443,94 +451,97 @@ export default function App() {
 
               {banner && <div className="alert">{banner}</div>}
 
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                <span style={{ fontWeight: 600, fontSize: "0.9rem" }}>Timeline</span>
-                <span className="mono" style={{ fontSize: "0.78rem", color: "var(--success)" }}>
-                  {doneCount}/{tasks.length} done
-                </span>
-              </div>
-
-              <div className="peak-box">
-                <div className="peak-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <i className="bx bx-bolt-circle" />
-                  <span>Peak ({peakWindowLabel})</span>
+              {tasks.length === 0 ? (
+                <div style={{ textAlign: "center", padding: "64px 16px 24px", color: "var(--text-muted)", fontSize: "1.1rem", fontWeight: 500 }}>
+                  {emptyPrompt}
                 </div>
-                <div className="now-divider">
-                  <span className="mono">{fmtTime(nowMinutes())}</span>
-                  <span className="now-line" />
-                  <span>NOW</span>
-                </div>
+              ) : (
+                <>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                    <span style={{ fontWeight: 600, fontSize: "0.9rem" }}>Timeline</span>
+                    <span className="mono" style={{ fontSize: "0.78rem", color: "var(--success)" }}>
+                      {doneCount}/{tasks.length} done
+                    </span>
+                  </div>
 
-                <div className="timeline">
-                  {tasks.length === 0 && (
-                    <div className="card" style={{ color: "var(--text-muted)" }}>
-                      No tasks yet.
+                  <div className="peak-box">
+                    <div className="peak-label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <i className="bx bx-bolt-circle" />
+                      <span>Peak ({peakWindowLabel})</span>
                     </div>
-                  )}
-                  {tasks.map((t, idx) => (
-                    <div key={t.task_id} className={`task-card ${t.status === "done" ? "done" : ""}`} style={compactCards ? { padding: "10px 12px" } : undefined}>
-                      {editingId === t.task_id && editDraft ? (
-                        <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
-                          <input className="task-input" value={editDraft.title} onChange={(e) => setEditDraft({ ...editDraft, title: e.target.value })} />
-                          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                            <button type="button" className="btn" style={{ padding: "5px 9px" }} onClick={() => setClockTarget({ label: "From", value: editDraft.fromTime, onChange: (v) => setEditDraft({ ...editDraft, fromTime: v }) })}>
-                              <i className="bx bx-time-five" style={{ marginRight: 4 }} />{fmtTime(parseTimeToMin(editDraft.fromTime))}
-                            </button>
-                            <button type="button" className="btn" style={{ padding: "5px 9px" }} onClick={() => setClockTarget({ label: "To", value: editDraft.toTime, onChange: (v) => setEditDraft({ ...editDraft, toTime: v }) })}>
-                              <i className="bx bx-time-five" style={{ marginRight: 4 }} />{fmtTime(parseTimeToMin(editDraft.toTime))}
-                            </button>
-                            <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 68, flex: "none", padding: "5px 8px" }} value={editDraft.estimatedMin} onChange={(e) => setEditDraft({ ...editDraft, estimatedMin: e.target.value })} />
-                            <select className="task-input" style={{ width: 108, flex: "none", padding: "5px 8px" }} value={editDraft.priority} onChange={(e) => setEditDraft({ ...editDraft, priority: e.target.value })}>
-                              <option value={1}>High (1)</option>
-                              <option value={2}>Medium (2)</option>
-                              <option value={3}>Low (3)</option>
-                            </select>
-                            <select className="task-input" style={{ width: 100, flex: "none", padding: "5px 8px" }} value={editDraft.category} onChange={(e) => setEditDraft({ ...editDraft, category: e.target.value })}>
-                              <option value="coding">coding</option>
-                              <option value="reading">reading</option>
-                              <option value="writing">writing</option>
-                              <option value="lab">lab</option>
-                              <option value="admin">admin</option>
-                            </select>
-                            <button className="btn btn-primary" type="button" onClick={() => saveEdit(t.task_id)}>Save</button>
-                            <button className="btn" type="button" onClick={() => setEditingId(null)}>Cancel</button>
-                          </div>
+                    <div className="now-divider">
+                      <span className="mono">{fmtTime(nowMinutes())}</span>
+                      <span className="now-line" />
+                      <span>NOW</span>
+                    </div>
+
+                    <div className="timeline">
+                      {tasks.map((t, idx) => (
+                        <div key={t.task_id} className={`task-card ${t.status === "done" ? "done" : ""}`} style={compactCards ? { padding: "10px 12px" } : undefined}>
+                          {editingId === t.task_id && editDraft ? (
+                            <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 8 }}>
+                              <input className="task-input" value={editDraft.title} onChange={(e) => setEditDraft({ ...editDraft, title: e.target.value })} />
+                              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                                <button type="button" className="btn" style={{ padding: "5px 9px" }} onClick={() => setClockTarget({ label: "From", value: editDraft.fromTime, onChange: (v) => setEditDraft({ ...editDraft, fromTime: v }) })}>
+                                  <i className="bx bx-time-five" style={{ marginRight: 4 }} />{fmtTime(parseTimeToMin(editDraft.fromTime))}
+                                </button>
+                                <button type="button" className="btn" style={{ padding: "5px 9px" }} onClick={() => setClockTarget({ label: "To", value: editDraft.toTime, onChange: (v) => setEditDraft({ ...editDraft, toTime: v }) })}>
+                                  <i className="bx bx-time-five" style={{ marginRight: 4 }} />{fmtTime(parseTimeToMin(editDraft.toTime))}
+                                </button>
+                                <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 68, flex: "none", padding: "5px 8px" }} value={editDraft.estimatedMin} onChange={(e) => setEditDraft({ ...editDraft, estimatedMin: e.target.value })} />
+                                <select className="task-input" style={{ width: 108, flex: "none", padding: "5px 8px" }} value={editDraft.priority} onChange={(e) => setEditDraft({ ...editDraft, priority: e.target.value })}>
+                                  <option value={1}>High (1)</option>
+                                  <option value={2}>Medium (2)</option>
+                                  <option value={3}>Low (3)</option>
+                                </select>
+                                <select className="task-input" style={{ width: 100, flex: "none", padding: "5px 8px" }} value={editDraft.category} onChange={(e) => setEditDraft({ ...editDraft, category: e.target.value })}>
+                                  <option value="coding">coding</option>
+                                  <option value="reading">reading</option>
+                                  <option value="writing">writing</option>
+                                  <option value="lab">lab</option>
+                                  <option value="admin">admin</option>
+                                </select>
+                                <button className="btn btn-primary" type="button" onClick={() => saveEdit(t.task_id)}>Save</button>
+                                <button className="btn" type="button" onClick={() => setEditingId(null)}>Cancel</button>
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              <div>
+                                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                                  <span className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>#{idx + 1}</span>
+                                  <span style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}>
+                                    {t.status === "done" && <i className="bx bx-check" style={{ color: "var(--success)" }} />}
+                                    {t.title}
+                                  </span>
+                                  <span className="pill-tag">{PRIORITY_LABELS[t.priority] || "Medium"}</span>
+                                  <span className="pill-tag" style={{ color: t.status === "done" ? "var(--success)" : "#a5b4fc" }}>
+                                    {STATUS_LABELS[t.status] || "Scheduled"}
+                                  </span>
+                                </div>
+                                <div className="mono" style={{ fontSize: "0.77rem", color: "var(--text-secondary)", marginTop: 4 }}>
+                                  {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · {t.estimated_min}m (P80 {Math.round(t.p80_min ?? t.planned_min)}m) · {t.category}
+                                </div>
+                              </div>
+                              <div className="actions">
+                                {t.status !== "done" && (
+                                  <>
+                                    <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "done")}>Done</button>
+                                    <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "delay")}>+{delayIncrement}m</button>
+                                    <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "interrupted")}>Interrupted</button>
+                                  </>
+                                )}
+                                <button className="btn" type="button" onClick={() => startEdit(t)}>Edit</button>
+                                <button className="btn" type="button" style={{ color: "var(--danger)" }} onClick={() => handleRemove(t.task_id)}>Remove</button>
+                              </div>
+                            </>
+                          )}
                         </div>
-                      ) : (
-                        <>
-                          <div>
-                            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                              <span className="mono" style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>#{idx + 1}</span>
-                              <span style={{ fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                                {t.status === "done" && <i className="bx bx-check" style={{ color: "var(--success)" }} />}
-                                {t.title}
-                              </span>
-                              <span className="pill-tag">{PRIORITY_LABELS[t.priority] || "Medium"}</span>
-                              <span className="pill-tag" style={{ color: t.status === "done" ? "var(--success)" : "#a5b4fc" }}>
-                                {STATUS_LABELS[t.status] || "Scheduled"}
-                              </span>
-                            </div>
-                            <div className="mono" style={{ fontSize: "0.77rem", color: "var(--text-secondary)", marginTop: 4 }}>
-                              {fmtTime(t.start_min)} – {fmtTime(t.end_min)} · {t.estimated_min}m (P80 {Math.round(t.p80_min ?? t.planned_min)}m) · {t.category}
-                            </div>
-                          </div>
-                          <div className="actions">
-                            {t.status !== "done" && (
-                              <>
-                                <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "done")}>Done</button>
-                                <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "delay")}>+{delayIncrement}m</button>
-                                <button className="btn" type="button" onClick={() => handleCheckin(t.task_id, "interrupted")}>Interrupted</button>
-                              </>
-                            )}
-                            <button className="btn" type="button" onClick={() => startEdit(t)}>Edit</button>
-                            <button className="btn" type="button" style={{ color: "var(--danger)" }} onClick={() => handleRemove(t.task_id)}>Remove</button>
-                          </div>
-                        </>
-                      )}
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </div>
+                  </div>
+                </>
+              )}
             </>
           )}
 
