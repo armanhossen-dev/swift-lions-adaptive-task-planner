@@ -370,21 +370,6 @@ export default function App() {
       {/* Center Workspace + Bottom AI Chat */}
       <div className="main-wrap">
         <main className="main">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, gap: 8 }}>
-            <div>
-              {!showLeft && (
-                <button type="button" className="btn" onClick={() => setShowLeft(true)}>
-                  <i className="bx bx-menu" style={{ marginRight: 5 }} />Sidebar
-                </button>
-              )}
-            </div>
-            <div>
-              <button type="button" className="btn" onClick={() => setShowRight((v) => !v)}>
-                <i className={`bx ${showRight ? "bx-chevrons-right" : "bx-layout"}`} style={{ marginRight: 5 }} />
-                {showRight ? "Hide Insights" : "Show Insights"}
-              </button>
-            </div>
-          </div>
           {activeTab === "plan" && (
             <>
               <div className="main-header">
@@ -841,55 +826,67 @@ export default function App() {
           )}
         </main>
 
-        {/* Bottom-Center AI Task Chat Bar */}
-        <form className="chat-dock" onSubmit={handleChatSubmit}>
-          <div className="chat-reply">
-            <span>{chatReply ? <><i className="bx bx-sparkles" style={{ marginRight: 5 }} />{chatReply}</> : ""}</span>
-            <button type="button" className="btn" style={{ padding: "2px 8px", fontSize: "0.72rem" }} onClick={() => setShowOptions((v) => !v)}>
-              {showOptions ? "Hide Options" : "+ Time / Rating"}
-            </button>
-          </div>
-          {showOptions && (
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-              <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
-                From
-                <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "Start", value: startTime, onChange: setStartTime })}>
-                  {fmtTime(parseTimeToMin(startTime))}
-                </button>
-              </label>
-              <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
-                To
-                <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "End", value: endTime, onChange: setEndTime })}>
-                  {fmtTime(parseTimeToMin(endTime))}
-                </button>
-              </label>
-              <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
-                Min <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 62, flex: "none", padding: "4px 6px" }} value={estimatedMin} onChange={(e) => setEstimatedMin(e.target.value)} />
-              </label>
-              <select className="task-input" style={{ width: 106, flex: "none", padding: "4px 6px" }} value={priority} onChange={(e) => setPriority(e.target.value)}>
-                <option value={1}>High (1)</option>
-                <option value={2}>Medium (2)</option>
-                <option value={3}>Low (3)</option>
-              </select>
-              <select className="task-input" style={{ width: 96, flex: "none", padding: "4px 6px" }} value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="coding">coding</option>
-                <option value="reading">reading</option>
-                <option value="writing">writing</option>
-                <option value="lab">lab</option>
-                <option value="admin">admin</option>
-              </select>
+        {/* Bottom Bar: Sidebar toggle (left) + AI Chat Dock (center) + Insights toggle (right) */}
+        <div className="bottom-bar">
+          <button type="button" className="btn" onClick={() => setShowLeft((v) => !v)}>
+            <i className={`bx ${showLeft ? "bx-chevrons-left" : "bx-menu"}`} style={{ marginRight: 5 }} />
+            {showLeft ? "Hide Sidebar" : "Sidebar"}
+          </button>
+
+          <form className="chat-dock" onSubmit={handleChatSubmit}>
+            <div className="chat-reply">
+              <span>{chatReply ? <><i className="bx bx-sparkles" style={{ marginRight: 5 }} />{chatReply}</> : ""}</span>
+              <button type="button" className="btn" style={{ padding: "2px 8px", fontSize: "0.72rem" }} onClick={() => setShowOptions((v) => !v)}>
+                {showOptions ? "Hide Options" : "+ Time / Rating"}
+              </button>
             </div>
-          )}
-          <div style={{ display: "flex", gap: 8 }}>
-            <input
-              className="task-input"
-              value={nlText}
-              onChange={(e) => setNlText(e.target.value)}
-              placeholder="Describe a task... e.g., OS study 45m by 11pm"
-            />
-            <button className="btn btn-primary" type="submit">Schedule</button>
-          </div>
-        </form>
+            {showOptions && (
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+                <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
+                  From
+                  <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "Start", value: startTime, onChange: setStartTime })}>
+                    {fmtTime(parseTimeToMin(startTime))}
+                  </button>
+                </label>
+                <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
+                  To
+                  <button type="button" className="btn" style={{ padding: "4px 8px" }} onClick={() => setClockTarget({ label: "End", value: endTime, onChange: setEndTime })}>
+                    {fmtTime(parseTimeToMin(endTime))}
+                  </button>
+                </label>
+                <label className="mono" style={{ display: "flex", alignItems: "center", gap: 4, fontSize: "0.72rem", color: "var(--text-secondary)" }}>
+                  Min <input type="number" min="10" max="360" step="5" className="task-input" style={{ width: 62, flex: "none", padding: "4px 6px" }} value={estimatedMin} onChange={(e) => setEstimatedMin(e.target.value)} />
+                </label>
+                <select className="task-input" style={{ width: 106, flex: "none", padding: "4px 6px" }} value={priority} onChange={(e) => setPriority(e.target.value)}>
+                  <option value={1}>High (1)</option>
+                  <option value={2}>Medium (2)</option>
+                  <option value={3}>Low (3)</option>
+                </select>
+                <select className="task-input" style={{ width: 96, flex: "none", padding: "4px 6px" }} value={category} onChange={(e) => setCategory(e.target.value)}>
+                  <option value="coding">coding</option>
+                  <option value="reading">reading</option>
+                  <option value="writing">writing</option>
+                  <option value="lab">lab</option>
+                  <option value="admin">admin</option>
+                </select>
+              </div>
+            )}
+            <div style={{ display: "flex", gap: 8 }}>
+              <input
+                className="task-input"
+                value={nlText}
+                onChange={(e) => setNlText(e.target.value)}
+                placeholder="Describe a task... e.g., OS study 45m by 11pm"
+              />
+              <button className="btn btn-primary" type="submit">Schedule</button>
+            </div>
+          </form>
+
+          <button type="button" className="btn" onClick={() => setShowRight((v) => !v)}>
+            <i className={`bx ${showRight ? "bx-chevrons-right" : "bx-layout"}`} style={{ marginRight: 5 }} />
+            {showRight ? "Hide Insights" : "Insights"}
+          </button>
+        </div>
       </div>
 
       {/* Right Panel: Behavioral Model & Evaluation Snapshot */}

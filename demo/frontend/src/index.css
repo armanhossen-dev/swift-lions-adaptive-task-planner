@@ -656,14 +656,27 @@ body.theme-light .nav-item.active i {
   flex-wrap: wrap;
 }
 
-/* Bottom Center AI Chat Dock */
-.chat-dock {
+/* Bottom Bar: Left Sidebar Toggle + Center AI Chat Dock + Right Insights Toggle */
+.bottom-bar {
   position: sticky;
   bottom: 16px;
   z-index: 20;
-  max-width: 804px;
-  width: calc(100% - 56px);
-  margin: 0 auto 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px 16px;
+  pointer-events: none;
+}
+
+.bottom-bar > * {
+  pointer-events: auto;
+}
+
+.chat-dock {
+  flex: 1;
+  max-width: 720px;
+  margin: 0 auto;
   background: rgba(18, 20, 26, 0.94);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-strong);
